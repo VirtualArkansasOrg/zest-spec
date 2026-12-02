@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review: Letter Lab</title>
+  <link rel="icon" href="data:,">
+  <script src="/public/zest-bridge.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #eef2f5; color: #1f2a33; overflow: hidden; font-size: 13px; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    #app { height: 100%; display: flex; flex-direction: column; margin: 0 auto; }
+    .fsb { display: inline-flex; align-items: center; gap: 6px; height: 32px; border: 1px solid #c8d0d8; background: #fff; border-radius: 8px; padding: 0 11px; cursor: pointer; font-weight: 600; color: #173f73; white-space: nowrap; }
+    .fsb:hover { background: #e8f1f8; }
+    .fsb.on { background: #d4e7f5; border-color: #9cc6e4; }
+    @media (max-width: 1000px) { .fsb span { display: none; } }
+    .top { display: flex; align-items: center; gap: 10px; padding: 9px 14px 7px; flex: none; }
+    .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(145deg, #3a78c4, #1F5BA6); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 3px 8px rgba(31,91,166,0.3); }
+    h1 { font-size: 17px; color: #173f73; line-height: 1.15; }
+    .sub { font-size: 12px; color: #5d6b78; }
+    .spacer { flex: 1; }
+    .who { display: none; align-items: center; gap: 9px; background: #fff; border-radius: 999px; padding: 4px 14px 4px 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); min-width: 0; }
+    .who.show { display: flex; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #7e57c2; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
+    .who-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who-date { font-size: 11.5px; color: #66737f; white-space: nowrap; }
+    .score { display: none; background: #1F5BA6; color: #fff; border-radius: 10px; padding: 4px 12px; text-align: center; line-height: 1.1; }
+    .score.show { display: block; }
+    .score b { font-size: 18px; display: block; }
+    .score span { font-size: 10.5px; opacity: 0.9; }
+    .banner { margin: 0 14px 7px; padding: 6px 12px; border-radius: 10px; font-size: 12.5px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; flex: none; }
+    .banner.show { display: flex; }
+    .banner.preview { background: #efeafc; color: #45367a; border: 1px solid #ddd3f5; }
+    .banner.warn { background: #fff4e0; color: #7a4a00; border: 1px solid #f4dcaa; }
+    .banner a { color: #5a3fb0; font-weight: 700; }
+    .banner .tabs2 { display: inline-flex; background: #fff; border-radius: 999px; padding: 2px; gap: 2px; }
+    .banner .tabs2 button { border: none; background: transparent; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; color: #5a4a8a; cursor: pointer; }
+    .banner .tabs2 button.on { background: #6a4fb3; color: #fff; }
+
+    .main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 14px 12px; }
+    .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .side { width: 320px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .book { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(20,40,60,0.12); position: relative; }
+    .now { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(20, 40, 58, 0.9); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 9px; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 20; }
+    .now.show { opacity: 1; }
+    .now .ks { display: inline-block; background: #ffd54f; color: #3b2b00; border-radius: 4px; padding: 0 5px; margin-right: 6px; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+    .final-tag { position: absolute; right: 12px; bottom: 36px; background: rgba(255,255,255,0.95); color: #2e7d32; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); z-index: 20; }
+    .final-tag.hide { display: none; }
+
+    .replay { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 6px 10px; box-shadow: 0 1px 4px rgba(20,40,60,0.1); flex: none; }
+    .play { width: 40px; height: 40px; border-radius: 50%; border: none; background: #1F5BA6; color: #fff; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(31,91,166,0.35); }
+    .play:hover { background: #184a88; }
+    .play svg { width: 18px; height: 18px; }
+    .track { position: relative; flex: 1; min-width: 60px; height: 40px; }
+    .track input { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 40px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; z-index: 2; }
+    .track input:focus { outline: none; }
+    .track input::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+    .track input::-moz-range-track { height: 6px; background: transparent; }
+    .track input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #1F5BA6; margin-top: -6px; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+    .track input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #1F5BA6; }
+    .rail { position: absolute; left: 9px; right: 9px; top: 17px; height: 6px; border-radius: 3px; background: #e2e8ee; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, #4aa3d6, #1F5BA6); width: 100%; }
+    .marks { position: absolute; left: 9px; right: 9px; top: 27px; height: 9px; pointer-events: none; }
+    .mk { position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; margin-left: -3px; background: #1F5BA6; }
+    .mk.u { background: #d62839; border-radius: 1px; transform: rotate(45deg); }
+    .mk.c { background: #f08c00; }
+    .time { font-size: 12.5px; font-variant-numeric: tabular-nums; color: #33414e; white-space: nowrap; font-weight: 600; }
+    .time span { color: #8a97a3; font-weight: 500; }
+    .speeds { display: flex; background: #eef2f5; border-radius: 8px; padding: 2px; flex: none; }
+    .speeds button { border: none; background: transparent; font-size: 12px; font-weight: 700; color: #4c5966; padding: 0 9px; height: 30px; border-radius: 6px; cursor: pointer; }
+    .speeds button.on { background: #fff; color: #1F5BA6; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .endbtn { border: 1px solid #c8d0d8; background: #fff; border-radius: 6px; height: 30px; padding: 0 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .hint { font-size: 11px; color: #7b8792; padding: 0 4px; flex: none; }
+    .hint i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: 0; }
+
+    .card { background: #fff; border-radius: 12px; padding: 11px 13px; box-shadow: 0 1px 4px rgba(20,40,60,0.08); }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5d6b78; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .tile { background: #f1f6fa; border-radius: 10px; padding: 7px 6px; text-align: center; }
+    .tile b { display: block; font-size: 18px; color: #173f73; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .tile span { font-size: 10.5px; color: #5d6b78; line-height: 1.2; display: block; }
+    .tile.wide { grid-column: span 3; text-align: left; display: flex; align-items: center; gap: 10px; }
+    .tile.wide b { font-size: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .chip { font-family: Consolas, Menlo, monospace; font-size: 11px; background: #fff; border: 1px solid #d6dee6; border-radius: 5px; padding: 1px 6px; color: #33414e; }
+    .count { font-size: 12px; font-weight: 800; color: #fff; background: #2e7d32; border-radius: 999px; padding: 2px 9px; letter-spacing: 0; text-transform: none; }
+    .count.part { background: #e08a00; }
+    .checks { list-style: none; }
+    .checks li { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f0f3f5; font-size: 12.5px; line-height: 1.35; }
+    .checks li:last-child { border-bottom: none; }
+    .ic { width: 18px; height: 18px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; margin-top: 1px; font-weight: 800; font-size: 11px; }
+    .ic.yes { background: #2e7d32; }
+    .ic.no { background: #fdecea; color: #c0392b; }
+    .checks .tx { flex: 1; min-width: 0; }
+    .checks .meta { font-size: 10.5px; color: #7b8792; }
+    .checks .why { font-size: 11.5px; color: #8a4b0f; margin-top: 2px; }
+    .checks .pt { font-size: 11px; font-weight: 700; color: #56606b; white-space: nowrap; }
+    .checks li.ok .pt { color: #2e7d32; }
+    .amts { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .amts td { padding: 2px 0; }
+    .amts td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .amts tr.sec td { padding-top: 6px; font-size: 10.5px; text-transform: uppercase; color: #6b7785; font-weight: 700; }
+    details summary { cursor: pointer; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5d6b78; font-weight: 700; }
+    .msg { padding: 40px 20px; text-align: center; color: #5d6b78; font-size: 14px; }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      #app { height: auto; }
+      .main { flex-direction: column; }
+      .book { flex: none; height: 460px; }
+      .side { width: auto; overflow: visible; }
+      .top { flex-wrap: wrap; }
+      .replay { flex-wrap: wrap; }
+      .track { order: 5; flex-basis: 100%; }
+    }
+    /* ---- page and document (shared by the editor and the review) ---- */
+    .docscroll { flex: 1; min-height: 0; overflow: auto; background: #e9ecef; position: relative; }
+    .pagewrap { padding: 22px 24px 40px; display: flex; justify-content: center; min-width: min-content; }
+    .page { position: relative; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 6px 18px rgba(30,45,60,0.10); flex: none; color: #000; }
+    .page .hf { position: absolute; left: 0; right: 0; font-family: Aptos, Calibri, Carlito, 'Segoe UI', Arial, sans-serif; font-size: 10pt; color: #444; white-space: pre-wrap; overflow: hidden; pointer-events: none; }
+    .page .hf.empty { display: none; }
+    .page .pgline { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #b8c2cc; pointer-events: none; }
+    .page .pgline span { position: absolute; right: 6px; top: -9px; background: #e9ecef; color: #5d6b78; font: 600 10.5px/16px -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; padding: 0 7px; border-radius: 8px; }
+    .doc { outline: none; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; font-family: Aptos, Calibri, Carlito, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 12pt; line-height: 1.38; color: #000; caret-color: #000; tab-size: 4; -moz-tab-size: 4; min-height: 100px; }
+    .doc p { margin: 0; position: relative; min-height: 1em; }
+    .doc p.li::before { content: attr(data-m); position: absolute; left: var(--ml); text-indent: 0; white-space: nowrap; }
+    .doc .pb { display: flex; align-items: center; margin: 8px 0; height: 14px; border-top: 1px dotted #9aa6b2; position: relative; user-select: none; -webkit-user-select: none; cursor: default; }
+    .doc .pb span { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); background: #fff; color: #7b8792; font: 10.5px/16px -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; padding: 0 8px; }
+    .doc table.tb { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 2pt 0 6pt; }
+    .doc table.tb td { border: 1px solid #000; padding: 1pt 5pt; vertical-align: top; }
+    .doc table.tb td p { min-height: 1.2em; }
+    .doc table.ts-blue td { border: 1px solid #9cc3de; }
+    .doc table.ts-blue.hdr tr.r0 td { background: #1f5f8b; color: #fff; font-weight: 700; border-color: #1f5f8b; }
+    .doc table.ts-blue.band tr.even td { background: #e8f1f8; }
+    .doc table.ts-green td { border: 1px solid #a9d3b8; }
+    .doc table.ts-green.hdr tr.r0 td { background: #2e7d4f; color: #fff; font-weight: 700; border-color: #2e7d4f; }
+    .doc table.ts-green.band tr.even td { background: #eaf5ee; }
+    .doc table.ts-slate td { border: none; border-bottom: 1px solid #c3cbd3; }
+    .doc table.ts-slate.hdr tr.r0 td { font-weight: 700; border-bottom: 2px solid #33414e; color: #1f2a33; }
+    .doc table.ts-slate.band tr.even td { background: #f1f3f5; }
+    .doc table.ts-warm { border: 2px solid #b5522a; }
+    .doc table.ts-warm td { border: 1px solid #e7b9a4; }
+    .doc table.ts-warm.hdr tr.r0 td { background: #b5522a; color: #fff; font-weight: 700; border-color: #b5522a; }
+    .doc table.ts-warm.band tr.even td { background: #fbefe8; }
+    .doc .sq { text-decoration: underline wavy #d0312d; text-decoration-skip-ink: none; text-underline-offset: 3px; }
+    .doc .fm { background: #fff09a; }
+    .doc .fm.cur { background: #ffb74d; }
+    .doc.marks p::after { content: '\00B6'; color: #5b8fc7; font-weight: 400; font-style: normal; text-decoration: none; }
+    .doc.marks p.e > br { display: none; }
+    .doc.marks .ws { position: relative; }
+    .doc.marks .ws::after { content: '\00B7'; position: absolute; left: 0; right: 0; text-align: center; color: #5b8fc7; }
+    .doc.marks .tbm { position: relative; }
+    .doc.marks .tbm::after { content: '\2192'; position: absolute; left: 2px; color: #5b8fc7; }
+    .doc .chg { background: rgba(255, 213, 79, 0.28); box-shadow: -10px 0 0 rgba(255, 213, 79, 0.28), 10px 0 0 rgba(255, 213, 79, 0.28); }
+    .doc table.chg { outline: 3px solid rgba(255, 193, 7, 0.65); }
+    .doc .pb.chg { border-top-color: #e0a800; }
+    .doc .ipick { outline: 2px solid #4aa3d6; outline-offset: 2px; }
+    .docscroll { background: #e4e8ec; }
+    .pagewrap { padding: 16px 18px 30px; }
+    .doc { cursor: pointer; white-space: pre-wrap; }
+    .insp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px; border-bottom: 1px solid #dde3e8; font-size: 12px; color: #44505c; min-height: 37px; flex: none; }
+    .insp .lab { font-weight: 700; color: #1f2a33; margin-right: 2px; }
+    .insp .chipi { background: #eef3f8; border: 1px solid #d6e0ea; border-radius: 5px; padding: 1px 7px; white-space: nowrap; }
+    .insp .chipi.warn { background: #fff4e0; border-color: #f4dcaa; color: #7a4a00; }
+    .insp .muted { color: #7b8792; }
+    .fsb { border: 1px solid #c8d0d8; background: #fff; border-radius: 8px; height: 32px; padding: 0 10px; cursor: pointer; font-weight: 600; color: #33414e; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .fsb:hover { background: #f1f6fa; }
+    .mk.p { background: #d62839; width: 8px; height: 8px; margin-left: -4px; top: -1px; }
+    .mk.f { background: #f08c00; }
+    .mk.u { background: #7e57c2; }
+    .pastes { list-style: none; font-size: 12px; }
+    .pastes li { padding: 6px 0; border-bottom: 1px solid #f0f3f5; line-height: 1.4; }
+    .pastes li:last-child { border-bottom: none; }
+    .pastes .pm { font-weight: 700; color: #b42318; }
+    .pastes q { display: block; color: #44505c; font-style: italic; margin-top: 2px; }
+    .pastes q::before, .pastes q::after { content: ''; }
+    .card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; font-size: 12px; margin-top: 6px; }
+    .card dt { color: #6b7785; font-weight: 600; }
+    .tile.alert b { color: #b42318; }
+    .now { bottom: 16px; }
+    .final-tag { bottom: 14px; top: auto; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h5"/></svg></div>
+      <div><h1>Letter Lab</h1><div class="sub" id="sub">Teacher review &middot; replay how the letter was written</div></div>
+      <div class="spacer"></div>
+      <button class="fsb" id="btn-fs" title="Full screen (Esc to exit)"></button>
+      <div class="score" id="score"><b id="score-v"></b><span>checklist points</span></div>
+      <div class="who" id="who"><div class="avatar" id="avatar">?</div><div style="min-width:0"><div class="who-name" id="who-name"></div><div class="who-date" id="who-date"></div></div></div>
+    </header>
+    <div class="banner preview" id="preview-banner">
+      <b id="pv-title">Sample submission (preview)</b>
+      <span id="pv-text">A made-up student, so you can try the replay. In SpeedGrader this shows the real student&rsquo;s work.</span>
+      <span class="spacer"></span>
+      <span class="tabs2" id="pv-tabs" style="display:none"><button data-src="mine" class="on">Your preview</button><button data-src="sample">Avery&rsquo;s sample</button></span>
+      <a href="index.html">&larr; Back to the activity</a>
+    </div>
+    <div class="banner warn" id="warn"></div>
+    <div class="banner warn" id="fs-banner"></div>
+
+    <main class="main">
+      <section class="left">
+        <div class="book">
+          <div class="insp" id="insp"><span class="muted">Click a paragraph to see its formatting.</span></div>
+          <div class="docscroll" id="docscroll">
+            <div class="pagewrap"><div class="page" id="page"><div class="hf empty" id="hf-h"></div><div class="doc" id="doc"></div><div id="pglines"></div><div class="hf empty" id="hf-f"></div></div></div>
+          </div>
+          <div class="now" id="now"></div>
+          <div class="final-tag" id="final-tag">Final letter</div>
+        </div>
+        <div class="replay" id="replay">
+          <button class="play" id="play" aria-label="Play replay" title="Play replay (Space)"></button>
+          <div class="time" id="time">0:00 <span>/ 0:00</span></div>
+          <div class="track">
+            <div class="rail"><div class="fill" id="fill"></div></div>
+            <div class="marks" id="marks"></div>
+            <input type="range" id="scrub" min="0" max="1000" value="1000" step="1" aria-label="Replay position">
+          </div>
+          <div class="speeds" id="speeds" role="group" aria-label="Replay speed"><button data-speed="1">1x</button><button data-speed="4" class="on">4x</button><button data-speed="16">16x</button></div>
+          <button class="endbtn" id="tofinal" title="Jump to the final letter">Final</button>
+        </div>
+        <div class="hint">Long pauses are shortened in the replay; the clock shows the student&rsquo;s real time. Marks:<i style="background:#1F5BA6"></i>typing<i style="background:#f08c00"></i>formatting<i style="background:#d62839"></i>pasted from outside<i style="background:#7e57c2;border-radius:1px"></i>undo</div>
+      </section>
+      <aside class="side" id="side"><div class="card"><div class="msg">Loading submission&hellip;</div></div></aside>
+    </main>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      // ===================== Letter Lab: shared document model (student page and review) =====================
+      var Core = (function () {
+        var C = {};
+        function clone(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
+        C.clone = clone;
+        function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        C.esc = esc;
+        function num(x, d) { x = +x; return isFinite(x) ? x : d; }
+
+        // ---------------------------------------------------------------- fonts and styles
+        C.FONTS = [
+          { n: 'Aptos', css: "Aptos, Calibri, Carlito, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" },
+          { n: 'Arial', css: "Arial, 'Liberation Sans', Helvetica, sans-serif" },
+          { n: 'Courier New', css: "'Courier New', 'Liberation Mono', Courier, monospace" },
+          { n: 'Georgia', css: "Georgia, 'DejaVu Serif', serif" },
+          { n: 'Times New Roman', css: "'Times New Roman', 'Liberation Serif', Tinos, Times, serif" },
+          { n: 'Verdana', css: "Verdana, 'DejaVu Sans', Geneva, sans-serif" }
+        ];
+        var FONTMAP = {};
+        (function () { for (var i = 0; i < C.FONTS.length; i++) FONTMAP[C.FONTS[i].n] = C.FONTS[i].css; })();
+        C.DEFAULT_FONT = 'Aptos';
+        C.fontCss = function (n) { return FONTMAP[n] || FONTMAP.Aptos; };
+        C.isFont = function (n) { return FONTMAP.hasOwnProperty(n); };
+        C.SIZES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+        // paragraph styles (Word 365 style names; values close to the current defaults)
+        C.STYLES = {
+          Normal: { name: 'Normal', f: 'Aptos', z: 12, ls: 1.15, sb: 0, sa: 8 },
+          NoSpacing: { name: 'No Spacing', f: 'Aptos', z: 12, ls: 1, sb: 0, sa: 0 },
+          H1: { name: 'Heading 1', f: 'Aptos', z: 20, c: '#0F4761', ls: 1.15, sb: 18, sa: 4 },
+          H2: { name: 'Heading 2', f: 'Aptos', z: 16, c: '#0F4761', ls: 1.15, sb: 8, sa: 4 },
+          Title: { name: 'Title', f: 'Aptos', z: 28, ls: 1, sb: 0, sa: 4 }
+        };
+        C.STYLE_ORDER = ['Normal', 'NoSpacing', 'H1', 'H2', 'Title'];
+        function sty(P) { return C.STYLES[P && P.st] || C.STYLES.Normal; }
+        C.sty = sty;
+        C.LINE_SPACINGS = [1, 1.08, 1.15, 1.5, 2, 2.5, 3];
+        C.HIGHLIGHTS = [['Yellow', '#FFF200'], ['Bright Green', '#7CFC6E'], ['Turquoise', '#6EE7F9'], ['Pink', '#FF9BD2'], ['Gray', '#D0D0D0']];
+        C.FONT_COLORS = ['#000000', '#404040', '#7F7F7F', '#C00000', '#E84C3D', '#F39C12', '#F1C40F', '#2E8B57', '#1F7A8C', '#0F4761', '#2F5BB7', '#7030A0'];
+        C.TABLE_STYLES = [
+          { id: 'grid', name: 'Table Grid' }, { id: 'blue', name: 'Blue Header' }, { id: 'green', name: 'Fresh Green' },
+          { id: 'slate', name: 'Slate Lines' }, { id: 'warm', name: 'Warm Box' }
+        ];
+        function tsName(id) { for (var i = 0; i < C.TABLE_STYLES.length; i++) if (C.TABLE_STYLES[i].id === id) return C.TABLE_STYLES[i].name; return 'Table Grid'; }
+        C.tsName = tsName;
+        function safeColor(c) { return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) ? c : null; }
+        C.safeColor = safeColor;
+
+        // ---------------------------------------------------------------- paragraphs and runs
+        var FK = ['b', 'i', 'u', 's', 'f', 'z', 'c', 'h'];
+        C.FK = FK;
+        var PK = ['al', 'ls', 'sb', 'sa', 'il', 'ir', 'fi'];
+        C.PK = PK;
+        function fmtOf(r) { var f = {}, k; for (k = 0; k < FK.length; k++) if (r && r[FK[k]] !== undefined && r[FK[k]] !== null) f[FK[k]] = r[FK[k]]; return f; }
+        C.fmtOf = fmtOf;
+        function sameFmt(a, b) { for (var k = 0; k < FK.length; k++) { var x = a[FK[k]], y = b[FK[k]]; if ((x === undefined ? null : x) !== (y === undefined ? null : y)) return false; } return true; }
+        C.sameFmt = sameFmt;
+        function newPara(props) { var P = { k: 'p', st: 'Normal', runs: [] }, k; if (props) for (k in props) if (props.hasOwnProperty(k)) P[k] = props[k]; return P; }
+        C.newPara = newPara;
+        function ptext(P) { var s = '', i; for (i = 0; i < P.runs.length; i++) s += P.runs[i].t; return s; }
+        C.ptext = ptext;
+        function plen(P) { var n = 0, i; for (i = 0; i < P.runs.length; i++) n += P.runs[i].t.length; return n; }
+        C.plen = plen;
+        function normRuns(P) {
+          var out = [], i, r;
+          for (i = 0; i < P.runs.length; i++) {
+            r = P.runs[i];
+            if (!r || typeof r.t !== 'string' || !r.t) continue;
+            var last = out[out.length - 1];
+            if (last && sameFmt(last, r)) last.t += r.t; else out.push(r);
+          }
+          P.runs = out;
+          if (out.length) delete P.mk;
+        }
+        C.normRuns = normRuns;
+        // split the runs so one starts at offset o; returns its index
+        function splitAt(P, o) {
+          var pos = 0, i;
+          for (i = 0; i < P.runs.length; i++) {
+            var r = P.runs[i], L = r.t.length;
+            if (o === pos) return i;
+            if (o < pos + L) {
+              var a = clone(r), b = clone(r);
+              a.t = r.t.slice(0, o - pos); b.t = r.t.slice(o - pos);
+              P.runs.splice(i, 1, a, b);
+              return i + 1;
+            }
+            pos += L;
+          }
+          return P.runs.length;
+        }
+        // formatting of the character before o (the first character at the start); the paragraph mark when empty
+        function fmtAt(P, o) {
+          if (!P.runs.length) return P.mk ? clone(P.mk) : {};
+          var pos = 0, i;
+          if (o <= 0) return fmtOf(P.runs[0]);
+          for (i = 0; i < P.runs.length; i++) {
+            var L = P.runs[i].t.length;
+            if (o <= pos + L) return fmtOf(P.runs[i]);
+            pos += L;
+          }
+          return fmtOf(P.runs[P.runs.length - 1]);
+        }
+        C.fmtAt = fmtAt;
+        // effective (style + direct) character formatting
+        function eff(P, r) {
+          var s = sty(P), f = {};
+          f.f = r && r.f && FONTMAP[r.f] ? r.f : s.f;
+          f.z = r && +r.z > 0 ? +r.z : s.z;
+          f.b = !!(r && r.b) || !!s.b; f.i = !!(r && r.i); f.u = !!(r && r.u); f.s = !!(r && r.s);
+          f.c = (r && safeColor(r.c)) || s.c || null; f.h = r && safeColor(r.h) || null;
+          return f;
+        }
+        C.effChar = eff;
+        function effPara(P) {
+          var s = sty(P);
+          return {
+            al: P.al || 'l', ls: P.ls !== undefined ? +P.ls : s.ls, sb: P.sb !== undefined ? +P.sb : s.sb, sa: P.sa !== undefined ? +P.sa : s.sa,
+            il: +P.il || 0, ir: +P.ir || 0, fi: +P.fi || 0
+          };
+        }
+        C.effPara = effPara;
+
+        // ---------------------------------------------------------------- documents and positions
+        C.newDoc = function () { return { v: 1, blocks: [newPara()], sec: { m: 'normal', o: 'p', hd: '', ft: '', pn: '' } }; };
+        function ensureDoc(doc) {
+          if (!doc.blocks || !doc.blocks.length) doc.blocks = [newPara()];
+          if (!doc.sec) doc.sec = { m: 'normal', o: 'p', hd: '', ft: '', pn: '' };
+          var i;
+          for (i = doc.blocks.length - 1; i >= 0; i--) {
+            var B = doc.blocks[i];
+            if (B.k === 'tbl' && (!doc.blocks[i + 1] || doc.blocks[i + 1].k !== 'p')) doc.blocks.splice(i + 1, 0, newPara());
+          }
+          if (doc.blocks[doc.blocks.length - 1].k !== 'p') doc.blocks.push(newPara());
+          return doc;
+        }
+        C.ensureDoc = ensureDoc;
+        function ncols(T) { return T.rows[0] ? T.rows[0].length : 0; }
+        function containers(doc) {
+          var out = [], i, r, c, B;
+          for (i = 0; i < doc.blocks.length; i++) {
+            B = doc.blocks[i];
+            if (B.k === 'p') out.push({ b: i });
+            else if (B.k === 'tbl') for (r = 0; r < B.rows.length; r++) for (c = 0; c < B.rows[r].length; c++) out.push({ b: i, r: r, c: c });
+          }
+          return out;
+        }
+        C.containers = containers;
+        function addrIdx(doc, pos) {
+          var n = 0, i, B;
+          for (i = 0; i < pos.b && i < doc.blocks.length; i++) {
+            B = doc.blocks[i];
+            if (B.k === 'p') n++; else if (B.k === 'tbl') n += B.rows.length * ncols(B);
+          }
+          B = doc.blocks[pos.b];
+          if (B && B.k === 'tbl') n += (pos.r || 0) * ncols(B) + (pos.c || 0);
+          return n;
+        }
+        C.addrIdx = addrIdx;
+        function getP(doc, pos) {
+          var B = doc.blocks[pos.b];
+          if (!B) return null;
+          if (B.k === 'tbl') { var row = B.rows[pos.r || 0]; return row ? row[pos.c || 0] || null : null; }
+          return B.k === 'p' ? B : null;
+        }
+        C.getP = getP;
+        function inCell(pos) { return pos && pos.r !== undefined && pos.r !== null; }
+        C.inCell = inCell;
+        function mkPos(addr, o) { var p = { b: addr.b, o: o }; if (inCell(addr)) { p.r = addr.r; p.c = addr.c; } return p; }
+        C.mkPos = mkPos;
+        function cmp(doc, a, b) { var d = addrIdx(doc, a) - addrIdx(doc, b); return d || a.o - b.o; }
+        C.cmp = cmp;
+        C.samePos = function (a, b) { return !!a && !!b && a.b === b.b && a.o === b.o && (a.r || 0) === (b.r || 0) && (a.c || 0) === (b.c || 0) && inCell(a) === inCell(b); };
+        C.ordered = function (doc, sel) { return cmp(doc, sel.a, sel.f) <= 0 ? [sel.a, sel.f] : [sel.f, sel.a]; };
+        // keep a position valid for this document
+        C.clampPos = function (doc, pos) {
+          if (!pos) return { b: 0, o: 0 };
+          var b = Math.max(0, Math.min(doc.blocks.length - 1, pos.b | 0)), B = doc.blocks[b];
+          if (B.k === 'pb') {
+            var j = b + 1; while (j < doc.blocks.length && doc.blocks[j].k === 'pb') j++;
+            if (j >= doc.blocks.length) { j = b - 1; while (j > 0 && doc.blocks[j].k === 'pb') j--; }
+            b = Math.max(0, j); B = doc.blocks[b];
+          }
+          if (B.k === 'tbl') {
+            var r = Math.max(0, Math.min(B.rows.length - 1, pos.r | 0)), c = Math.max(0, Math.min(ncols(B) - 1, pos.c | 0));
+            return { b: b, r: r, c: c, o: Math.max(0, Math.min(plen(B.rows[r][c]), pos.o | 0)) };
+          }
+          if (B.k !== 'p') return { b: 0, o: 0 };
+          return { b: b, o: Math.max(0, Math.min(plen(B), pos.o | 0)) };
+        };
+        C.docStart = function () { return { b: 0, o: 0 }; };
+        C.docEnd = function (doc) { var cs = containers(doc), a = cs[cs.length - 1]; return mkPos(a, plen(getP(doc, a))); };
+
+        // ---------------------------------------------------------------- text editing
+        function insText(doc, pos, s, fmt) {
+          var P = getP(doc, pos);
+          if (!P || !s) return pos;
+          s = String(s).replace(/\r\n?/g, '\n');
+          var i = splitAt(P, pos.o), r = fmtOf(fmt || {});
+          r.t = s;
+          P.runs.splice(i, 0, r);
+          normRuns(P);
+          var out = clone(pos); out.o = pos.o + s.length;
+          return out;
+        }
+        C.insText = insText;
+        function deleteText(P, s, e) {
+          if (e <= s) return;
+          var i = splitAt(P, s), j = splitAt(P, e), first = P.runs[i];
+          var keep = first ? fmtOf(first) : null;
+          P.runs.splice(i, j - i);
+          normRuns(P);
+          if (!P.runs.length && keep) P.mk = keep;
+        }
+        C.deleteText = deleteText;
+        function delRange(doc, a, b) {
+          if (cmp(doc, a, b) > 0) { var t = a; a = b; b = t; }
+          var ia = addrIdx(doc, a), ib = addrIdx(doc, b);
+          if (ia === ib) { deleteText(getP(doc, a), a.o, b.o); return clone(a); }
+          var cs = containers(doc), k;
+          // clear the selected text in every container
+          for (k = ia; k <= ib; k++) {
+            var P = getP(doc, cs[k]), L = plen(P);
+            deleteText(P, k === ia ? a.o : 0, k === ib ? b.o : L);
+          }
+          // remove whole blocks strictly between the two ends
+          var from = a.b + 1, to = b.b - 1;
+          if (to >= from) doc.blocks.splice(from, to - from + 1);
+          var bEnd = from; // the block that held b now sits right after a's block (or is a's own table)
+          if (!inCell(a) && !inCell(b) && b.b !== a.b) {
+            var Pa = doc.blocks[a.b], Pb = doc.blocks[bEnd];
+            if (Pa && Pb && Pa.k === 'p' && Pb.k === 'p') {
+              if (!plen(Pa)) { // an emptied first paragraph takes the formatting of the second
+                doc.blocks.splice(a.b, 1);
+              } else {
+                Pa.runs = Pa.runs.concat(Pb.runs); normRuns(Pa);
+                doc.blocks.splice(bEnd, 1);
+              }
+            }
+          }
+          ensureDoc(doc);
+          return C.clampPos(doc, a);
+        }
+        C.delRange = delRange;
+        function splitPara(doc, pos) {
+          var P = getP(doc, pos);
+          if (!P) return pos;
+          if (inCell(pos)) return insText(doc, pos, '\n', fmtAt(P, pos.o));
+          var len = plen(P);
+          if (P.li && len === 0) { delete P.li; return clone(pos); }
+          var mf = fmtAt(P, pos.o), i = splitAt(P, pos.o), tail = P.runs.splice(i), N = {}, k;
+          for (k in P) if (P.hasOwnProperty(k) && k !== 'runs' && k !== 'mk') N[k] = clone(P[k]);
+          N.runs = tail;
+          if (pos.o >= len && (P.st === 'H1' || P.st === 'H2' || P.st === 'Title')) {
+            N = newPara(); if (P.li) N.li = clone(P.li);
+          }
+          normRuns(P); normRuns(N);
+          if (!P.runs.length) P.mk = clone(mf);
+          if (!N.runs.length && N.st === P.st) N.mk = clone(mf);
+          doc.blocks.splice(pos.b + 1, 0, N);
+          return { b: pos.b + 1, o: 0 };
+        }
+        C.splitPara = splitPara;
+        // Backspace at the start of a paragraph or cell
+        function joinBack(doc, pos) {
+          if (inCell(pos)) return clone(pos);
+          var P = doc.blocks[pos.b];
+          if (P.li) { delete P.li; return clone(pos); }
+          if ((P.fi || 0) > 0) { delete P.fi; return clone(pos); }
+          if (pos.b === 0) return clone(pos);
+          var prev = doc.blocks[pos.b - 1];
+          if (prev.k === 'pb') { doc.blocks.splice(pos.b - 1, 1); return { b: pos.b - 1, o: 0 }; }
+          if (prev.k === 'tbl') {
+            var r = prev.rows.length - 1, c = ncols(prev) - 1;
+            if (!plen(P) && pos.b < doc.blocks.length - 1) doc.blocks.splice(pos.b, 1);
+            return { b: pos.b - 1, r: r, c: c, o: plen(prev.rows[r][c]) };
+          }
+          var L = plen(prev);
+          if (!L) { doc.blocks.splice(pos.b - 1, 1); return { b: pos.b - 1, o: 0 }; }
+          prev.runs = prev.runs.concat(P.runs); normRuns(prev);
+          doc.blocks.splice(pos.b, 1);
+          return { b: pos.b - 1, o: L };
+        }
+        C.joinBack = joinBack;
+        // Delete at the end of a paragraph
+        function joinFwd(doc, pos) {
+          if (inCell(pos)) return clone(pos);
+          var P = doc.blocks[pos.b], next = doc.blocks[pos.b + 1];
+          if (!next) return clone(pos);
+          if (next.k === 'pb') { doc.blocks.splice(pos.b + 1, 1); return clone(pos); }
+          if (next.k === 'tbl') return clone(pos);
+          if (!plen(P)) { doc.blocks.splice(pos.b, 1); return { b: pos.b, o: 0 }; }
+          P.runs = P.runs.concat(next.runs); normRuns(P);
+          doc.blocks.splice(pos.b + 1, 1);
+          return clone(pos);
+        }
+        C.joinFwd = joinFwd;
+        // word boundaries (Ctrl+Backspace / Ctrl+Delete / Ctrl+arrows)
+        C.wordLeft = function (text, o) {
+          var i = o;
+          while (i > 0 && /\s/.test(text.charAt(i - 1))) i--;
+          if (i > 0 && /[^\w\s]/.test(text.charAt(i - 1))) { i--; return i; }
+          while (i > 0 && /\w/.test(text.charAt(i - 1))) i--;
+          return i;
+        };
+        C.wordRight = function (text, o) {
+          var i = o, n = text.length;
+          if (i < n && /[^\w\s]/.test(text.charAt(i))) i++;
+          else while (i < n && /\w/.test(text.charAt(i))) i++;
+          while (i < n && /[ \t]/.test(text.charAt(i))) i++;
+          return i;
+        };
+        // every container segment in a range
+        function eachSeg(doc, a, b, fn) {
+          if (cmp(doc, a, b) > 0) { var t = a; a = b; b = t; }
+          var cs = containers(doc), ia = addrIdx(doc, a), ib = addrIdx(doc, b), k;
+          for (k = ia; k <= ib && k < cs.length; k++) {
+            var P = getP(doc, cs[k]);
+            fn(P, k === ia ? a.o : 0, k === ib ? b.o : plen(P), cs[k]);
+          }
+        }
+        C.eachSeg = eachSeg;
+        C.eachPara = function (doc, a, b, fn) { eachSeg(doc, a, b, function (P, s, e, addr) { fn(P, addr); }); };
+        // set or clear character properties over a range (null clears)
+        C.setChar = function (doc, a, b, props) {
+          eachSeg(doc, a, b, function (P, s, e) {
+            var k;
+            if (s >= e) {
+              if (!plen(P)) { P.mk = P.mk || {}; for (k in props) if (props.hasOwnProperty(k)) { if (props[k] === null) delete P.mk[k]; else P.mk[k] = props[k]; } }
+              return;
+            }
+            var i = splitAt(P, s), j = splitAt(P, e), n;
+            for (n = i; n < j; n++) for (k in props) if (props.hasOwnProperty(k)) { if (props[k] === null || props[k] === false) delete P.runs[n][k]; else P.runs[n][k] = props[k]; }
+            normRuns(P);
+          });
+        };
+        // is the property on for every character in the range?
+        C.allHave = function (doc, a, b, key) {
+          var all = true, any = false;
+          eachSeg(doc, a, b, function (P, s, e) {
+            var pos = 0, i;
+            for (i = 0; i < P.runs.length; i++) {
+              var r = P.runs[i], L = r.t.length, x = Math.max(s, pos), y = Math.min(e, pos + L);
+              if (y > x && /\S/.test(r.t.slice(x - pos, y - pos))) { any = true; if (!r[key]) all = false; }
+              pos += L;
+            }
+          });
+          return any && all;
+        };
+        C.mapText = function (doc, a, b, fn) {
+          eachSeg(doc, a, b, function (P, s, e) {
+            if (e <= s) return;
+            var i = splitAt(P, s), j = splitAt(P, e), n, full = '', lens = [];
+            for (n = i; n < j; n++) { full += P.runs[n].t; lens.push(P.runs[n].t.length); }
+            var out = fn(full), pos = 0;
+            if (out.length !== full.length) return;
+            for (n = i; n < j; n++) { P.runs[n].t = out.slice(pos, pos + lens[n - i]); pos += lens[n - i]; }
+            normRuns(P);
+          });
+        };
+        C.rangeText = function (doc, a, b) {
+          var parts = [];
+          eachSeg(doc, a, b, function (P, s, e) { parts.push(ptext(P).slice(s, e)); });
+          return parts.join('\n');
+        };
+        function sliceP(P, s, e) {
+          var Q = clone(P); Q.runs = [];
+          var pos = 0, i;
+          for (i = 0; i < P.runs.length; i++) {
+            var r = P.runs[i], L = r.t.length, x = Math.max(s, pos), y = Math.min(e, pos + L);
+            if (y > x) { var c = clone(r); c.t = r.t.slice(x - pos, y - pos); Q.runs.push(c); }
+            pos += L;
+          }
+          if (!Q.runs.length) Q.mk = fmtAt(P, s);
+          normRuns(Q);
+          return Q;
+        }
+        // rich copy of a range as a list of blocks
+        C.fragment = function (doc, a, b) {
+          if (cmp(doc, a, b) > 0) { var t = a; a = b; b = t; }
+          if (addrIdx(doc, a) === addrIdx(doc, b)) { var P0 = getP(doc, a), Q = sliceP(P0, a.o, b.o); if (inCell(a)) { Q = newPara({ runs: Q.runs }); } return [Q]; }
+          var out = [], bi;
+          for (bi = a.b; bi <= b.b; bi++) {
+            var B = doc.blocks[bi];
+            if (B.k === 'p') out.push(sliceP(B, bi === a.b ? a.o : 0, bi === b.b ? b.o : plen(B)));
+            else if (B.k === 'pb') { if (bi > a.b && bi < b.b) out.push({ k: 'pb' }); }
+            else if (B.k === 'tbl') {
+              if (bi > a.b && bi < b.b) out.push(clone(B));
+              else {
+                var r, c, first = bi === a.b, last = bi === b.b;
+                for (r = 0; r < B.rows.length; r++) for (c = 0; c < ncols(B); c++) {
+                  var here = { b: bi, r: r, c: c, o: 0 };
+                  if (first && addrIdx(doc, here) < addrIdx(doc, a)) continue;
+                  if (last && addrIdx(doc, here) > addrIdx(doc, b)) continue;
+                  var cp = B.rows[r][c], s = first && r === a.r && c === a.c ? a.o : 0, e = last && r === b.r && c === b.c ? b.o : plen(cp);
+                  var q = sliceP(cp, s, e); q = newPara({ runs: q.runs });
+                  if (plen(q)) out.push(q);
+                }
+              }
+            }
+          }
+          return out;
+        };
+        C.fragText = function (frag) {
+          var parts = [], i, r;
+          for (i = 0; i < frag.length; i++) {
+            var B = frag[i];
+            if (B.k === 'p') parts.push(ptext(B));
+            else if (B.k === 'tbl') for (r = 0; r < B.rows.length; r++) parts.push(B.rows[r].map(ptext).join('\t'));
+          }
+          return parts.join('\n');
+        };
+        // insert a rich fragment at a position (the caller deleted any selection first)
+        C.insFragment = function (doc, pos, frag) {
+          frag = clone(frag || []).filter(function (B) { return B && (B.k === 'p' || B.k === 'pb' || B.k === 'tbl'); });
+          if (!frag.length) return pos;
+          var P = getP(doc, pos), i;
+          if (inCell(pos) || (frag.length === 1 && frag[0].k === 'p')) {
+            if (inCell(pos) && !(frag.length === 1 && frag[0].k === 'p')) return insText(doc, pos, C.fragText(frag), fmtAt(P, pos.o));
+            var runs = frag[0].runs, at = splitAt(P, pos.o), n = 0;
+            for (i = 0; i < runs.length; i++) n += runs[i].t.length;
+            P.runs.splice.apply(P.runs, [at, 0].concat(runs));
+            normRuns(P);
+            var out = clone(pos); out.o = pos.o + n; return out;
+          }
+          // split the paragraph, merge the first and last fragment paragraphs into the halves
+          var tailPos = splitPara(doc, { b: pos.b, o: pos.o });
+          if (P.li && !plen(P) && tailPos.b === pos.b) tailPos = splitPara(doc, { b: pos.b, o: 0 });
+          var head = doc.blocks[pos.b], tail = doc.blocks[pos.b + 1], mid = frag.slice(), ins = [], lastLen = 0, endInTail = false;
+          if (mid[0].k === 'p') {
+            var f0 = mid.shift();
+            if (!plen(head)) { f0.runs = f0.runs || []; doc.blocks[pos.b] = f0; head = f0; normRuns(head); }
+            else { head.runs = head.runs.concat(f0.runs); normRuns(head); }
+          }
+          if (mid.length && mid[mid.length - 1].k === 'p') {
+            var fl = mid.pop();
+            lastLen = plen(fl);
+            var nt = clone(fl); nt.runs = fl.runs.concat(tail.runs); normRuns(nt);
+            if (!nt.runs.length && tail.mk) nt.mk = tail.mk;
+            doc.blocks[pos.b + 1] = nt; endInTail = true;
+          }
+          for (i = 0; i < mid.length; i++) ins.push(mid[i]);
+          doc.blocks.splice.apply(doc.blocks, [pos.b + 1, 0].concat(ins));
+          ensureDoc(doc);
+          return C.clampPos(doc, { b: pos.b + 1 + ins.length, o: endInTail ? lastLen : 0 });
+        };
+        C.textFragment = function (text, P) {
+          var lines = String(text).replace(/\r\n?/g, '\n').split('\n'), out = [], i, k;
+          for (i = 0; i < lines.length; i++) {
+            var Q = newPara();
+            if (P) for (k = 0; k < PK.length; k++) if (P[PK[k]] !== undefined) Q[PK[k]] = P[PK[k]];
+            if (P) Q.st = P.st || 'Normal';
+            if (lines[i]) Q.runs.push({ t: lines[i] });
+            out.push(Q);
+          }
+          return out;
+        };
+
+        // ---------------------------------------------------------------- blocks: page breaks and tables
+        C.insPageBreak = function (doc, pos) {
+          if (inCell(pos)) return pos;
+          var P = doc.blocks[pos.b], at;
+          if (pos.o === 0 && plen(P) > 0) { doc.blocks.splice(pos.b, 0, { k: 'pb' }); return { b: pos.b + 1, o: 0 }; }
+          var np = splitPara(doc, pos);
+          if (np.b === pos.b) np = splitPara(doc, pos);
+          at = np.b;
+          doc.blocks.splice(at, 0, { k: 'pb' });
+          return { b: at + 1, o: 0 };
+        };
+        function mkCell(src) { var P = newPara({ sa: 0, ls: 1 }); if (src && src.al) P.al = src.al; return P; }
+        C.insTable = function (doc, pos, nr, nc) {
+          nr = Math.max(1, Math.min(20, nr | 0)); nc = Math.max(1, Math.min(10, nc | 0));
+          if (inCell(pos)) return pos;
+          var T = { k: 'tbl', ts: 'grid', hdr: 1, band: 1, rows: [] }, r, c;
+          for (r = 0; r < nr; r++) { var row = []; for (c = 0; c < nc; c++) row.push(mkCell()); T.rows.push(row); }
+          var P = doc.blocks[pos.b], len = plen(P), at;
+          if (!len || pos.o === 0) at = pos.b;
+          else if (pos.o >= len) at = pos.b + 1;
+          else { splitPara(doc, pos); at = pos.b + 1; }
+          doc.blocks.splice(at, 0, T);
+          ensureDoc(doc);
+          return { b: at, r: 0, c: 0, o: 0 };
+        };
+        C.tblInsRow = function (T, r, below) {
+          var at = below ? r + 1 : r, row = [], c;
+          for (c = 0; c < ncols(T); c++) row.push(mkCell(T.rows[r] && T.rows[r][c]));
+          T.rows.splice(at, 0, row);
+          return at;
+        };
+        C.tblInsCol = function (T, c, right) {
+          var at = right ? c + 1 : c, r;
+          if (ncols(T) >= 10) return -1;
+          for (r = 0; r < T.rows.length; r++) T.rows[r].splice(at, 0, mkCell());
+          return at;
+        };
+        C.tblDelRow = function (doc, b, r) { var T = doc.blocks[b]; T.rows.splice(r, 1); if (!T.rows.length) { doc.blocks.splice(b, 1); ensureDoc(doc); return false; } return true; };
+        C.tblDelCol = function (doc, b, c) { var T = doc.blocks[b], r; for (r = 0; r < T.rows.length; r++) T.rows[r].splice(c, 1); if (!ncols(T)) { doc.blocks.splice(b, 1); ensureDoc(doc); return false; } return true; };
+        C.ncols = ncols;
+
+        // ---------------------------------------------------------------- lists
+        var BUL = ['•', '◦', '▪'];
+        function roman(n) { var v = [10, 9, 5, 4, 1], s = ['x', 'ix', 'v', 'iv', 'i'], o = '', i; for (i = 0; i < v.length; i++) while (n >= v[i]) { o += s[i]; n -= v[i]; } return o; }
+        function numFmt(n, l) { return l === 0 ? n + '.' : l === 1 ? String.fromCharCode(96 + ((n - 1) % 26) + 1) + '.' : roman(n) + '.'; }
+        C.listMarkers = function (doc) {
+          var res = [], cnt = [0, 0, 0], prev = null, i;
+          for (i = 0; i < doc.blocks.length; i++) {
+            var B = doc.blocks[i];
+            if (B.k === 'p' && B.li) {
+              var l = Math.max(0, Math.min(2, B.li.l | 0)), t = B.li.t === 'n' ? 'n' : 'b', j;
+              if (t !== prev) cnt = [0, 0, 0];
+              if (t === 'n') { cnt[l]++; for (j = l + 1; j < 3; j++) cnt[j] = 0; res[i] = numFmt(cnt[l], l); }
+              else res[i] = BUL[l];
+              prev = t;
+            } else { prev = null; cnt = [0, 0, 0]; }
+          }
+          return res;
+        };
+
+        // ---------------------------------------------------------------- rendering (shared by the editor and the review)
+        function pt(x) { return (Math.round(x * 100) / 100) + 'pt'; }
+        function runCss(r) {
+          var s = '';
+          if (r.f && FONTMAP[r.f]) s += 'font-family:' + FONTMAP[r.f] + ';';
+          if (+r.z > 0) s += 'font-size:' + pt(Math.min(400, +r.z)) + ';';
+          if (r.b) s += 'font-weight:700;';
+          if (r.i) s += 'font-style:italic;';
+          if (r.u || r.s) s += 'text-decoration:' + (r.u ? 'underline ' : '') + (r.s ? 'line-through' : '') + ';';
+          if (safeColor(r.c)) s += 'color:' + r.c + ';';
+          if (safeColor(r.h)) s += 'background-color:' + r.h + ';';
+          return s;
+        }
+        C.runCss = runCss;
+        function txtHtml(t, marks) {
+          var h = esc(t);
+          if (marks) h = h.replace(/ /g, '<span class="ws"> </span>').replace(/\t/g, '<span class="tbm">\t</span>');
+          return h.replace(/\n/g, '<br data-lb="1">');
+        }
+        function paraCss(P, marker, inTable) {
+          var s = sty(P), e = effPara(P), css = '', mk = P.mk || {};
+          css += 'font-family:' + C.fontCss(mk.f || s.f) + ';font-size:' + pt(+mk.z > 0 ? +mk.z : s.z) + ';';
+          if (s.c) css += 'color:' + s.c + ';';
+          css += 'text-align:' + ({ l: 'left', c: 'center', r: 'right', j: 'justify' }[e.al] || 'left') + ';';
+          css += 'line-height:' + (Math.round(Math.max(0.6, Math.min(5, e.ls)) * 1.2 * 1000) / 1000) + ';';
+          css += 'padding-top:' + pt(Math.max(0, Math.min(200, e.sb))) + ';padding-bottom:' + pt(Math.max(0, Math.min(200, e.sa))) + ';';
+          var left = Math.max(-72, Math.min(400, e.il)), fi = Math.max(-400, Math.min(400, e.fi));
+          if (P.li && !inTable) {
+            var l = Math.max(0, Math.min(2, P.li.l | 0));
+            css += 'padding-left:' + pt(left + 36 * (l + 1)) + ';--ml:' + pt(left + 36 * l + 14) + ';';
+          } else {
+            if (fi < 0) { css += 'padding-left:' + pt(Math.max(0, left)) + ';text-indent:' + pt(fi) + ';'; }
+            else { css += 'padding-left:' + pt(Math.max(0, left)) + ';' + (fi ? 'text-indent:' + pt(fi) + ';' : ''); }
+          }
+          if (e.ir) css += 'padding-right:' + pt(Math.max(0, Math.min(400, e.ir))) + ';';
+          return css;
+        }
+        function renderP(P, addr, marker, o, cls) {
+          var text = ptext(P), decos = o.deco ? o.deco(addr, text, P) || [] : [], cuts = [0, text.length], pos = 0, i, j;
+          for (i = 0; i < P.runs.length; i++) { pos += P.runs[i].t.length; cuts.push(pos); }
+          for (i = 0; i < decos.length; i++) { cuts.push(decos[i][0]); cuts.push(decos[i][1]); }
+          cuts.sort(function (a, b) { return a - b; });
+          var h = '', ri = 0, rs = 0, prev = -1;
+          for (i = 0; i < cuts.length - 1; i++) {
+            var x = cuts[i], y = cuts[i + 1];
+            if (x === prev || y <= x) continue;
+            prev = x;
+            while (ri < P.runs.length && rs + P.runs[ri].t.length <= x) { rs += P.runs[ri].t.length; ri++; }
+            var r = P.runs[ri] || {}, c = '';
+            for (j = 0; j < decos.length; j++) if (decos[j][0] <= x && decos[j][1] >= y) c += ' ' + decos[j][2];
+            h += '<span style="' + runCss(r) + '"' + (c ? ' class="' + c.slice(1) + '"' : '') + '>' + txtHtml(text.slice(x, y), o.marks) + '</span>';
+          }
+          if (!text.length) h = '<br>';
+          else if (text.charAt(text.length - 1) === '\n') h += '<br>';
+          var at = ' data-b="' + addr.b + '"' + (inCell(addr) ? ' data-r="' + addr.r + '" data-c="' + addr.c + '"' : '');
+          var k = 'p st-' + (C.STYLES[P.st] ? P.st : 'Normal') + (text.length ? '' : ' e') + (marker ? ' li' : '') + (cls ? ' ' + cls : '');
+          return '<p class="' + k + '"' + at + (marker ? ' data-m="' + esc(marker) + '"' : '') + ' style="' + paraCss(P, marker, inCell(addr)) + '">' + h + '</p>';
+        }
+        C.render = function (doc, o) {
+          o = o || {};
+          var h = '', mk = C.listMarkers(doc), i, r, c;
+          for (i = 0; i < doc.blocks.length; i++) {
+            var B = doc.blocks[i], cls = o.hl && i >= o.hl[0] && i <= o.hl[1] ? 'chg' : '';
+            if (B.k === 'p') h += renderP(B, { b: i }, mk[i], o, cls);
+            else if (B.k === 'pb') h += '<div class="pb' + (cls ? ' chg' : '') + '" data-b="' + i + '" contenteditable="false"><span>Page Break</span></div>';
+            else if (B.k === 'tbl') {
+              var nc = ncols(B), ts = /^(grid|blue|green|slate|warm)$/.test(B.ts) ? B.ts : 'grid';
+              h += '<table class="tb ts-' + ts + (B.hdr ? ' hdr' : '') + (B.band ? ' band' : '') + (cls ? ' chg' : '') + '" data-b="' + i + '"><colgroup>';
+              for (c = 0; c < nc; c++) h += '<col style="width:' + (100 / nc).toFixed(3) + '%">';
+              h += '</colgroup><tbody>';
+              for (r = 0; r < B.rows.length; r++) {
+                h += '<tr class="' + (r === 0 ? 'r0' : (r % 2 ? 'odd' : 'even')) + '">';
+                for (c = 0; c < nc; c++) h += '<td>' + renderP(B.rows[r][c], { b: i, r: r, c: c }, null, o, '') + '</td>';
+                h += '</tr>';
+              }
+              h += '</tbody></table>';
+            }
+          }
+          return h;
+        };
+        C.MARGINS = { normal: [72, 72, 72, 72, 'Normal', 'Top 1", Bottom 1", Left 1", Right 1"'], narrow: [36, 36, 36, 36, 'Narrow', 'Top 0.5", Bottom 0.5", Left 0.5", Right 0.5"'], moderate: [72, 72, 54, 54, 'Moderate', 'Top 1", Bottom 1", Left 0.75", Right 0.75"'], wide: [72, 72, 144, 144, 'Wide', 'Top 1", Bottom 1", Left 2", Right 2"'] };
+        C.pageGeom = function (sec) {
+          var m = C.MARGINS[sec && sec.m] || C.MARGINS.normal, land = sec && sec.o === 'l';
+          return { w: land ? 1056 : 816, h: land ? 816 : 1056, t: m[0] * 4 / 3, b: m[1] * 4 / 3, l: m[2] * 4 / 3, r: m[3] * 4 / 3 };
+        };
+
+        // ---------------------------------------------------------------- counting
+        C.allText = function (doc) {
+          var cs = containers(doc), parts = [], i;
+          for (i = 0; i < cs.length; i++) parts.push(ptext(getP(doc, cs[i])));
+          return parts.join('\n');
+        };
+        function wc(s) { var m = String(s).match(/\S+/g); return m ? m.length : 0; }
+        C.wc = wc;
+        C.wordCount = function (doc) { return wc(C.allText(doc)); };
+        C.counts = function (doc) {
+          var t = C.allText(doc), paras = 0, cs = containers(doc), i;
+          for (i = 0; i < cs.length; i++) if (/\S/.test(ptext(getP(doc, cs[i])))) paras++;
+          return { words: wc(t), chars: t.replace(/\n/g, '').length, charsNoSpace: t.replace(/\s/g, '').length, paras: paras };
+        };
+
+        // ---------------------------------------------------------------- spelling (a small built-in list of common misspellings)
+        var TYPO_LIST = 'abscence:absence accomodate:accommodate acheive:achieve acheived:achieved accross:across adress:address adn:and agian:again alot:a_lot alright:all_right amature:amateur apparantly:apparently appearence:appearance apreciate:appreciate apreciated:appreciated arguement:argument assistence:assistance availible:available availabe:available avaliable:available basicly:basically becuase:because becasue:because beleive:believe begining:beginning beautifull:beautiful belive:believe buisness:business bussiness:business calender:calendar catagory:category cemetary:cemetery collegue:colleague comming:coming commitee:committee completly:completely concious:conscious costumer:customer couldnt:couldn\'t cutsomer:customer definate:definite definately:definitely definitly:definitely dependant:dependent desicion:decision diffrent:different dilema:dilemma didnt:didn\'t dissapoint:disappoint dissapointed:disappointed doesnt:doesn\'t dont:don\'t embarass:embarrass enviroment:environment equiptment:equipment excelent:excellent existance:existence experiance:experience experince:experience familar:familiar finaly:finally foward:forward freind:friend freinds:friends fourty:forty gaurd:guard goverment:government grammer:grammar happend:happened harrass:harass hieght:height helpfull:helpful hte:the immediatly:immediately incidently:incidentally independant:independent intrested:interested interveiw:interview intrest:interest isnt:isn\'t jewlery:jewelry judgement:judgment knowlege:knowledge lisence:license libary:library maintainance:maintenance managment:management mangaer:manager millenium:millennium neccessary:necessary necesary:necessary nieghbor:neighbor noticable:noticeable occassion:occasion occured:occurred occurence:occurrence oppurtunity:opportunity oportunity:opportunity paralel:parallel particuler:particular payed:paid peice:piece perfer:prefer persue:pursue posession:possession posible:possible potatos:potatoes prefered:preferred priviledge:privilege probaly:probably proffesional:professional profesional:professional prolly:probably publically:publicly realy:really reccomend:recommend recomend:recommend recieve:receive recieved:received reciept:receipt refered:referred relevent:relevant religous:religious remeber:remember resturant:restaurant responsable:responsible responsability:responsibility rythm:rhythm schedual:schedule sence:sense seperate:separate seperately:separately shouldnt:shouldn\'t sincerly:sincerely sinserely:sincerely speach:speech succesful:successful successfull:successful suprise:surprise teh:the tenative:tentative thier:their thru:through tommorow:tomorrow tomorow:tomorrow tounge:tongue truely:truly twelth:twelfth untill:until ur:your usally:usually vaccum:vacuum wasnt:wasn\'t wierd:weird wich:which whitch:which wont:won\'t woudl:would wouldnt:wouldn\'t writting:writing yeild:yield im:I\'m ive:I\'ve u:you thx:thanks pls:please plz:please gonna:going_to wanna:want_to';
+        var TYPOS = {};
+        (function () { var a = TYPO_LIST.split(' '), i; for (i = 0; i < a.length; i++) { var p = a[i].split(':'); if (p.length === 2) TYPOS[p[0]] = p[1].replace(/_/g, ' '); } })();
+        C.TYPOS = TYPOS;
+        function matchCase(sug, w) {
+          if (w.length > 1 && w === w.toUpperCase() && sug.indexOf("'") < 0) return sug.toUpperCase();
+          if (/^[A-Z]/.test(w)) return sug.charAt(0).toUpperCase() + sug.slice(1);
+          return sug;
+        }
+        // misspellings in a piece of text: [{s, e, w, sug}]
+        C.spellIn = function (text, ignore) {
+          var re = /[A-Za-z]+(?:'[A-Za-z]+)*/g, m, out = [];
+          while ((m = re.exec(text))) {
+            var w = m[0], lw = w.toLowerCase(), sug = null;
+            if (ignore && ignore[lw]) continue;
+            if (w === 'i') sug = 'I';
+            else if (TYPOS.hasOwnProperty(lw)) sug = matchCase(TYPOS[lw], w);
+            if (sug !== null) out.push({ s: m.index, e: m.index + w.length, w: w, sug: sug });
+          }
+          return out;
+        };
+        C.spellScan = function (doc, ignore) {
+          var cs = containers(doc), out = [], i, j;
+          for (i = 0; i < cs.length; i++) {
+            var hits = C.spellIn(ptext(getP(doc, cs[i])), ignore);
+            for (j = 0; j < hits.length; j++) { hits[j].pos = mkPos(cs[i], hits[j].s); out.push(hits[j]); }
+          }
+          return out;
+        };
+
+        // ---------------------------------------------------------------- change case
+        C.changeCase = function (s, mode) {
+          if (mode === 'upper') return s.toUpperCase();
+          if (mode === 'lower') return s.toLowerCase();
+          if (mode === 'title') return s.toLowerCase().replace(/(^|[^A-Za-z'])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+          if (mode === 'toggle') return s.replace(/[A-Za-z]/g, function (ch) { return ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase(); });
+          if (mode === 'sentence') return s.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }).replace(/\bi\b/g, 'I');
+          return s;
+        };
+        // Shift+F3 cycle: lowercase -> UPPERCASE -> Capitalize Each Word -> lowercase
+        C.nextCase = function (s) {
+          if (s === s.toLowerCase()) return 'upper';
+          if (s === s.toUpperCase()) return 'title';
+          return 'lower';
+        };
+
+        // ---------------------------------------------------------------- dates
+        C.MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        C.DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        C.dateFormats = function (d) {
+          var M = C.MONTHS[d.getMonth()], D = d.getDate(), Y = d.getFullYear(), m = d.getMonth() + 1;
+          return [M + ' ' + D + ', ' + Y, m + '/' + D + '/' + Y, C.DAYS[d.getDay()] + ', ' + M + ' ' + D + ', ' + Y, D + ' ' + M + ' ' + Y, Y + '-' + (m < 10 ? '0' : '') + m + '-' + (D < 10 ? '0' : '') + D, M.slice(0, 3) + '. ' + D + ', ' + Y];
+        };
+        var DATE_RE = [
+          /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?\s+\d{1,2}(st|nd|rd|th)?,?\s+\d{4}\b/i,
+          /\b\d{1,2}\s+(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?,?\s+\d{4}\b/i,
+          /\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/, /\b\d{4}-\d{2}-\d{2}\b/
+        ];
+        C.isDate = function (s) { s = String(s).trim(); if (!s || s.length > 40) return false; for (var i = 0; i < DATE_RE.length; i++) if (DATE_RE[i].test(s)) return true; return false; };
+
+        // ---------------------------------------------------------------- scenarios
+        var SC = {
+          cover: {
+            id: 'cover', name: 'Cover letter', subtitle: 'Cover letter for a part-time job',
+            card: {
+              kind: 'Job posting', head: 'Part-Time Sales Associate', org: 'Riverbend Outfitters',
+              story: 'Riverbend Outfitters, an outdoor gear store in downtown Conway, is hiring a part-time Sales Associate for the spring season. Write a cover letter to apply. You will send it with your résumé.',
+              facts: [['Job title', 'Sales Associate (part-time)'], ['Hours', 'Saturdays and two weekday evenings, 12-16 hours a week'], ['Looking for', 'Friendly, reliable people who like helping customers; register training provided'], ['Send letter to', 'Ms. Carmen Lopez, Store Manager'], ['Store address', 'Riverbend Outfitters, 1150 Front Street, Conway, AR 72032'], ['Your address', '418 Oak Street, Conway, AR 72034 (or your own)'], ['With the letter', 'Your résumé (an enclosure)']]
+            },
+            to: { last: 'Lopez', org: 'Riverbend Outfitters', orgKey: 'riverbend', city: 'Conway', zip: '72032', sal: 'Dear Ms. Lopez:' },
+            minWords: 120, minParas: 3, enc: true, cc: false,
+            job: 'Sales Associate'
+          },
+          order: {
+            id: 'order', name: 'Order letter', subtitle: 'Order letter to a supplier',
+            card: {
+              kind: 'Purchase request', head: 'Homecoming order', org: 'Ozark Spirit Wear',
+              story: 'You manage Ozark Spirit Wear, a school spirit shop in Searcy. Write a letter on the shop’s letterhead ordering homecoming items from your supplier. Put the order in a table. A check for the full amount is enclosed.',
+              facts: [['Send letter to', 'Mr. Daniel Brooks, Sales Department'], ['Supplier', 'Delta Print Supply, 4400 Industrial Drive, Jonesboro, AR 72401'], ['Your shop', 'Ozark Spirit Wear, 210 Main Street, Searcy, AR 72143'], ['Needed by', 'October 9 (homecoming sale)'], ['With the letter', 'Check no. 1187 for $916.50 (an enclosure)']],
+              items: [['Hooded sweatshirt, gray (HS-220)', 24, 18.5], ['T-shirt, cardinal red (TS-105)', 48, 6.25], ['Knit beanie (KB-310)', 30, 5.75]]
+            },
+            to: { last: 'Brooks', org: 'Delta Print Supply', orgKey: 'delta print', city: 'Jonesboro', zip: '72401', sal: 'Dear Mr. Brooks:' },
+            minWords: 50, minParas: 2, enc: true, cc: false,
+            items: [{ key: /sweatshirt|hoodie|hooded/i, qty: '24', name: 'hooded sweatshirts' }, { key: /t-?\s?shirt|tee/i, qty: '48', name: 'T-shirts' }, { key: /beanie|hat/i, qty: '30', name: 'beanies' }]
+          },
+          complaint: {
+            id: 'complaint', name: 'Customer complaint reply', subtitle: 'Reply to a customer complaint',
+            card: {
+              kind: 'Customer complaint', head: 'Order 5562: wrong helmet size', org: 'Natural State Bikes',
+              story: 'You work in customer service at Natural State Bikes in Fayetteville. Mrs. Angela Price wrote to complain: the bike helmet she ordered (order 5562) came in the wrong size, it took three weeks to arrive, and the person she called was not helpful. Reply politely and explain what the store will do.',
+              facts: [['Customer', 'Mrs. Angela Price, 1823 Maple Avenue, Springdale, AR 72764'], ['Your store', 'Natural State Bikes, 75 Spring Street, Fayetteville, AR 72701'], ['Steps the store will take', 'Ship the correct size by express at no charge; refund the $8.99 shipping fee; retrain the phone team; call her next week to check'], ['With the letter', 'A $25 gift card (an enclosure)'], ['Send a copy to', 'Marcus Hill, Store Manager (cc)']]
+            },
+            to: { last: 'Price', org: '', orgKey: '', city: 'Springdale', zip: '72764', sal: 'Dear Mrs. Price:' },
+            minWords: 80, minParas: 2, enc: true, cc: true, ccName: 'Marcus Hill'
+          }
+        };
+        C.SCENARIOS = SC;
+        C.scenarioId = function (s) {
+          s = String(s || '').toLowerCase();
+          if (SC[s]) return s;
+          if (/order/.test(s)) return 'order';
+          if (/complaint|reply|customer/.test(s)) return 'complaint';
+          return 'cover';
+        };
+        function sp(text, props, run) { var P = newPara(props || {}); if (text) { var r = run ? clone(run) : {}; r.t = text; P.runs.push(r); } return P; }
+        var DRAFT = { ls: 2, fi: 36 };
+        C.starter = function (scen) {
+          var b;
+          if (scen === 'order') {
+            b = [sp('OZARK SPIRIT WEAR', { al: 'c' }, { b: 1, z: 16 }), sp('210 Main Street, Searcy, AR 72143', { al: 'c' }), sp(''),
+              sp('Mr. Daniel Brooks'), sp('Sales Department'), sp('Delta Print Supply'), sp('4400 Industrial Drive'), sp('Jonesboro, AR'), sp(''),
+              sp('Dear Mr. Brooks,'),
+              sp('Please send the following items for our homecoming sale. We need to recieve them before October 9.', DRAFT),
+              sp('Hooded sweatshirts, gray, HS-220 - 24 at $18.50', DRAFT), sp('T-shirts, cardinal red, TS-105 - 48 at $6.25', DRAFT), sp('Knit beanies, KB-310 - 30 at $5.75', DRAFT),
+              sp('Our check for the full amount is enclosed. Thank you for your buisness.', DRAFT, { f: 'Times New Roman', z: 13 }),
+              sp('Sincerly'), sp('[Your Name]'), sp('Store Manager')];
+          } else if (scen === 'complaint') {
+            b = [sp('NATURAL STATE BIKES', { al: 'c' }, { b: 1, z: 16 }), sp('75 Spring Street, Fayetteville, AR 72701', { al: 'c' }), sp(''),
+              sp('Mrs. Angela Price'), sp('1823 Maple Avenue'), sp('Springdale, AR'), sp(''),
+              sp('Dear Mrs. Price,'),
+              sp('Thank you for writing to us. We recieved your letter about order 5562, and we are sorry the helmet was the wrong size and took three weeks to arrive.', DRAFT),
+              sp('Here is what we will do: we will ship the correct size by express at no charge, we will refund your shipping fee, and our manager will meet with the phone team.', DRAFT, { f: 'Georgia', z: 13 }),
+              sp('We apreciate your patience.', DRAFT),
+              sp('Sincerely'), sp('[Your Name]'), sp('Customer Service Team')];
+          } else {
+            b = [sp('[Your Name]', { al: 'c' }), sp('418 Oak Street', { al: 'c' }), sp('Conway, AR 72034', { al: 'c' }), sp(''),
+              sp('Ms. Carmen Lopez'), sp('Riverbend Outfitters'), sp('1150 Front Street'), sp(''),
+              sp('Dear Ms. Lopez,'),
+              sp('I am writing to apply for the part-time job at your store. I saw the posting on the bulletin board at school, and I beleive I would be a great fit for your team.', DRAFT, { f: 'Times New Roman', z: 13 }),
+              sp('I am responsable and I enjoy helping people. [Tell about your skills, your experiance, and when you are available to work.]', DRAFT),
+              sp('Sincerely'), sp('[Your Name]')];
+          }
+          return { v: 1, blocks: b, sec: { m: 'normal', o: 'p', hd: '', ft: '', pn: '' } };
+        };
+        C.SEEDED = { cover: ['beleive', 'responsable', 'experiance'], order: ['recieve', 'buisness', 'Sincerly'], complaint: ['recieved', 'apreciate'] };
+
+        // ---------------------------------------------------------------- grading
+        var CLOSE_RE = /^(sincerely( yours)?|yours (sincerely|truly)|very truly yours|respectfully( yours)?|best regards|kind regards|warm regards|regards|cordially|thank you)\s*[,.]?$/i;
+        var CLOSE_OK = /^(sincerely( yours)?|yours (sincerely|truly)|very truly yours|respectfully( yours)?|best regards|kind regards|warm regards|regards|cordially),$/i;
+        function snip(s, n) { s = String(s).replace(/\s+/g, ' ').trim(); n = n || 32; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+        C.snip = snip;
+        C.grade = function (doc, scen) {
+          scen = SC[scen] ? scen : 'cover';
+          var S = SC[scen], B = doc.blocks, items = [], i, j;
+          for (i = 0; i < B.length; i++) items.push({ i: i, k: B[i].k, t: B[i].k === 'p' ? ptext(B[i]).replace(/\s+$/, '') : '', P: B[i] });
+          function txt(i) { return items[i] ? items[i].t.trim() : ''; }
+          function isText(i) { return items[i] && items[i].k === 'p' && /\S/.test(items[i].t); }
+          function firstFrom(from, test) { for (var x = Math.max(0, from); x < items.length; x++) if (items[x].k === 'p' && test(txt(x), x)) return x; return -1; }
+          var iDate = firstFrom(0, function (t) { return C.isDate(t); });
+          var iSal = firstFrom(0, function (t) { return /^dear\b/i.test(t); });
+          var iClose = firstFrom(iSal >= 0 ? iSal + 1 : 0, function (t) { return CLOSE_RE.test(t); });
+          var iName = iClose >= 0 ? firstFrom(iClose + 1, function (t) { return !!t; }) : -1;
+          var iSender = -1, stop = iDate >= 0 ? iDate : (iSal >= 0 ? iSal : items.length);
+          for (i = 0; i < stop; i++) if (isText(i) && /,?\s*(AR|Ark\.?|Arkansas)\.?\s+7\d{4}\b/i.test(txt(i))) { iSender = i; break; }
+          // inside address: between the date (or the sender block) and the salutation
+          var inFrom = iDate >= 0 ? iDate + 1 : (iSender >= 0 ? iSender + 1 : 0), inTo = iSal >= 0 ? iSal : items.length;
+          var hasName = -1, hasOrg = !S.to.orgKey, hasCity = false;
+          for (i = inFrom; i < inTo; i++) {
+            var t = txt(i).toLowerCase();
+            if (hasName < 0 && t.indexOf(S.to.last.toLowerCase()) >= 0) hasName = i;
+            if (S.to.orgKey && t.indexOf(S.to.orgKey) >= 0) hasOrg = true;
+            if (t.indexOf(S.to.city.toLowerCase()) >= 0 && t.indexOf(S.to.zip) >= 0 && /\b(ar|ark|arkansas)\b/.test(t)) hasCity = true;
+          }
+          // body: everything between the salutation and the close
+          var bodyFrom = iSal >= 0 ? iSal + 1 : (iDate >= 0 ? iDate + 1 : 0), bodyTo = iClose >= 0 ? iClose : items.length;
+          var bodyParas = [], bodyWords = 0, bodyText = '', iBody = -1;
+          for (i = bodyFrom; i < bodyTo; i++) {
+            if (!isText(i)) continue;
+            var w = wc(txt(i));
+            bodyWords += w; bodyText += ' ' + txt(i);
+            if (iBody < 0) iBody = i;
+            if (!items[i].P.li && w >= 8) bodyParas.push(i);
+          }
+          var checks = [];
+          function add(id, label, std, pts, pass, hint) { checks.push({ id: id, label: label, std: std, pts: pts, pass: !!pass, hint: pass ? '' : hint }); }
+          add('date', 'Date line near the top', '2.2.8', 1, iDate >= 0 && (iSal < 0 || iDate < iSal),
+            'Add today’s date on its own line above the inside address (Insert > Date & Time, or type it like December 2, 2026).');
+          add('sender', scen === 'cover' ? 'Your return address at the top' : 'Letterhead with the business address', '2.2.8', 1, iSender >= 0,
+            scen === 'cover' ? 'Put your street address and "City, AR ZIP" at the top, above the date.' : 'Keep the business name and address (City, AR ZIP) at the top, above the date.');
+          var insideOk = hasName >= 0 && hasOrg && hasCity;
+          add('inside', 'Inside address matches the card (name, ' + (S.to.org ? 'business, ' : '') + 'city, state and ZIP)', '2.2.8', 2, insideOk,
+            hasName < 0 ? 'After the date, type the recipient’s name from the card (' + S.to.last + ').' : !hasOrg ? 'Add the business name (' + S.to.org + ') to the inside address.' : 'Add the city, state and ZIP line: ' + S.to.city + ', AR ' + S.to.zip + '.');
+          add('sal', 'Salutation ends with a colon', '2.2.8', 1, iSal >= 0 && /^dear\s+\S.*:$/i.test(txt(iSal)),
+            iSal < 0 ? 'Add a salutation such as "' + S.to.sal + '"' : 'Business letters use a colon after the salutation: "' + S.to.sal + '"');
+          var bodyOk = bodyParas.length >= S.minParas && bodyWords >= S.minWords && !/\[[^\]]*\]/.test(bodyText);
+          add('body', 'Body: at least ' + S.minParas + ' paragraphs and ' + S.minWords + ' words', scen === 'cover' ? '2.2.8, 3.2.1' : '2.2.8', 2, bodyOk,
+            /\[[^\]]*\]/.test(bodyText) ? 'Replace the [bracketed] placeholder text with your own sentences.' : 'Write more: ' + bodyParas.length + ' of ' + S.minParas + ' paragraphs, ' + bodyWords + ' of ' + S.minWords + ' words so far.');
+          add('close', 'Complimentary close with a comma ("Sincerely,")', '2.2.8, 3.1.3', 1, iClose >= 0 && CLOSE_OK.test(txt(iClose)),
+            iClose < 0 ? 'Add "Sincerely," after the last body paragraph.' : 'Check the close: it needs a comma, like "Sincerely,"');
+          // signature space
+          var sigOk = false, blanks = 0, space = 0;
+          if (iClose >= 0 && iName > iClose) {
+            var pc = effPara(items[iClose].P), pn = effPara(items[iName].P);
+            space = pc.sa + pn.sb;
+            for (i = iClose + 1; i < iName; i++) {
+              if (items[i].k !== 'p') continue;
+              blanks++;
+              var e = effPara(items[i].P), z = (items[i].P.mk && +items[i].P.mk.z) || sty(items[i].P).z;
+              space += z * 1.2 * e.ls + e.sb + e.sa;
+            }
+            sigOk = blanks >= 3 || space >= 36;
+          }
+          add('sig', 'Room for a signature between the close and your typed name', '2.2.8', 1, sigOk,
+            'Press Enter 3 or 4 times after "Sincerely," so there is space to sign above your typed name.');
+          var nameOk = iName >= 0 && !/\[|your name/i.test(txt(iName)) && /[A-Za-z]{2,}/.test(txt(iName)) && !/^(enc|cc\b)/i.test(txt(iName));
+          add('name', 'Typed name after the close', '2.2.8', 1, nameOk,
+            iName >= 0 && /\[|your name/i.test(txt(iName)) ? 'Replace "[Your Name]" with your name.' : 'Type your name below the signature space.');
+          var order = [iSender, iDate, hasName, iSal, iBody, iClose, iName], ordOk = true;
+          for (i = 0; i < order.length; i++) if (order[i] < 0 || (i && order[i] <= order[i - 1])) ordOk = false;
+          add('order', 'Letter parts in block-letter order', '2.2.8', 2, ordOk,
+            'Order: ' + (scen === 'cover' ? 'your address' : 'letterhead') + ', date, inside address, salutation, body, close, signature space, typed name' + (S.cc ? ', notations.' : ', enclosure.'));
+          // block format
+          var bad = null;
+          for (i = 0; i < items.length && !bad; i++) {
+            if (!isText(i)) continue;
+            var P = items[i].P, ep = effPara(P);
+            if (ep.al !== 'l') bad = 'The line "' + snip(txt(i)) + '" is ' + { c: 'centered', r: 'right-aligned', j: 'justified' }[ep.al] + '. Select it and press Ctrl+L.';
+            else if (!P.li && ep.fi > 0) bad = 'The paragraph "' + snip(txt(i)) + '" has a first-line indent. Open the Paragraph dialog and set Special to (none).';
+            else if (/^(\t| {2,})/.test(items[i].t)) bad = 'The paragraph "' + snip(txt(i)) + '" starts with a Tab or spaces. Delete them.';
+          }
+          add('block', 'Block format: every line starts at the left margin', '2.2.3, 2.2.8', 2, !bad, bad || '');
+          // fonts
+          var fonts = {}, sizeBad = null, cs = containers(doc), sizeFrom = iDate >= 0 ? iDate : (iSal >= 0 ? iSal : 0);
+          for (i = 0; i < cs.length; i++) {
+            var Q = getP(doc, cs[i]), pos = 0;
+            for (j = 0; j < Q.runs.length; j++) {
+              var r = Q.runs[j], ef = eff(Q, r);
+              if (/\S/.test(r.t)) {
+                fonts[ef.f] = (fonts[ef.f] || 0) + r.t.length;
+                var lo = inCell(cs[i]) ? 10 : 11;
+                if (!sizeBad && cs[i].b >= sizeFrom && (ef.z < lo || ef.z > 12)) sizeBad = '"' + snip(r.t, 24) + '" is ' + ef.z + ' pt.';
+              }
+              pos += r.t.length;
+            }
+          }
+          var fontNames = Object.keys(fonts);
+          add('font', 'One consistent font for the whole letter', '2.2.1', 1, fontNames.length === 1,
+            'The letter uses ' + fontNames.join(', ') + '. Select all (Ctrl+A) and pick one font.');
+          add('size', 'Font size 11 or 12 pt for the letter text', '2.2.1', 1, !sizeBad, (sizeBad || '') + ' Select the text and choose 11 or 12 in the Font Size box.');
+          // spacing
+          var spBad = null;
+          for (i = 0; i < items.length && !spBad; i++) {
+            if (!isText(i)) continue;
+            if (effPara(items[i].P).ls > 1.16) spBad = '"' + snip(txt(i)) + '" uses ' + effPara(items[i].P).ls + ' line spacing. Use 1.0, 1.08 or 1.15 (Ctrl+1 is single).';
+          }
+          for (i = 0; i < bodyParas.length && !spBad; i++) {
+            var bi = bodyParas[i], nx = items[bi + 1];
+            var sepOk = effPara(items[bi].P).sa >= 6 || (nx && nx.k === 'p' && (!/\S/.test(nx.t) || effPara(nx.P).sb >= 6)) || (nx && nx.k !== 'p');
+            if (!sepOk) spBad = 'Body paragraphs need space between them: add Space After (6-12 pt) or a blank line.';
+          }
+          add('spacing', 'Single (1.0-1.15) line spacing with space between paragraphs', '2.2.3, 2.2.8', 2, !spBad, spBad || '');
+          var miss = C.spellScan(doc), mw = [];
+          for (i = 0; i < miss.length && mw.length < 4; i++) if (mw.indexOf(miss[i].w) < 0) mw.push(miss[i].w);
+          add('spell', 'Spelling mistakes fixed', '2.2.1', 2, !miss.length, 'Still misspelled: ' + mw.join(', ') + '. Press F7 to run Spelling.');
+          // notations after the typed name
+          var nFrom = iName >= 0 ? iName + 1 : (iClose >= 0 ? iClose + 1 : items.length), hasEnc = false, hasCc = false, ccName = false;
+          for (i = nFrom; i < items.length; i++) {
+            var tt = txt(i);
+            if (/^(enclosures?|encl?\.?)(\s|:|\(|$)/i.test(tt)) hasEnc = true;
+            if (/^(cc|c\.c\.)\s*:?\s*[A-Za-z]/i.test(tt)) { hasCc = true; if (S.ccName && tt.toLowerCase().indexOf(S.ccName.split(' ')[1].toLowerCase()) >= 0) ccName = true; }
+          }
+          // scenario extras
+          if (scen === 'cover') {
+            add('enc', 'Enclosure notation for your résumé', '2.2.8', 1, hasEnc, 'Below your typed name, add a line that says "Enclosure".');
+            var bt = bodyText.toLowerCase();
+            var jobOk = bt.indexOf('sales associate') >= 0 && bt.indexOf('riverbend') >= 0 && /(availab|weekend|saturday|evening|after school|hours|schedule)/.test(bt) && /(skill|experience|customer|team|responsib|reliable|organiz|communicat|friendly|hard[- ]?work)/.test(bt);
+            add('job', 'Names the job title and the store, your skills and when you can work', '3.2.1', 2, jobOk,
+              'In the body, name the job (Sales Associate) and Riverbend Outfitters, describe a skill, and say when you are available.');
+            var emph = false;
+            for (i = bodyFrom; i < bodyTo && !emph; i++) {
+              if (!isText(i)) continue;
+              var Pq = items[i].P, full = ptext(Pq), at = full.toLowerCase().indexOf('sales associate');
+              while (at >= 0 && !emph) {
+                var ok = true, ps = 0;
+                for (j = 0; j < Pq.runs.length; j++) {
+                  var rr = Pq.runs[j], x = Math.max(at, ps), y = Math.min(at + 15, ps + rr.t.length);
+                  if (y > x && /\S/.test(rr.t.slice(x - ps, y - ps)) && !(rr.b || rr.u)) ok = false;
+                  ps += rr.t.length;
+                }
+                if (ok) emph = true;
+                at = full.toLowerCase().indexOf('sales associate', at + 1);
+              }
+            }
+            add('emph', 'Job title in bold or underlined', '2.2.1', 1, emph, 'Select the words "Sales Associate" in your first paragraph and press Ctrl+B (or Ctrl+U).');
+          } else if (scen === 'order') {
+            add('enc', 'Enclosure notation for the check', '2.2.8', 1, hasEnc, 'Below your typed name and title, add a line that says "Enclosure".');
+            var T = null;
+            for (i = 0; i < items.length; i++) if (items[i].k === 'tbl') { T = items[i].P; break; }
+            var tOk = T && T.rows.length >= 3 && T.hdr && T.ts && T.ts !== 'grid';
+            add('table', 'Order table with a header row and a table style', '2.2.4', 2, tOk,
+              !T ? 'Insert a table (Insert > Table) with columns Item, Quantity, Unit Price and Total.' : T.rows.length < 3 ? 'The table needs a header row and a row for each item.' : !T.hdr ? 'Turn on Header Row (Table Design tab).' : 'Pick a table style on the Table Design tab (not plain Table Grid).');
+            var qOk = !!T;
+            if (T) {
+              for (j = 0; j < S.items.length; j++) {
+                var found = false;
+                for (i = 0; i < T.rows.length; i++) {
+                  var rowTxt = T.rows[i].map(ptext).join(' | ');
+                  if (S.items[j].key.test(rowTxt) && new RegExp('(^|[^\\d.$])' + S.items[j].qty + '([^\\d]|$)').test(rowTxt)) found = true;
+                }
+                if (!found) qOk = false;
+              }
+            }
+            add('qty', 'Table items and quantities match the card', '2.2.4, 2.2.8', 1, qOk, 'Each item from the card needs its own row with the right quantity (24 sweatshirts, 48 T-shirts, 30 beanies).');
+          } else {
+            add('cc', 'cc line for the store manager', '2.2.8', 1, hasCc && ccName, hasCc ? 'The cc line should name the store manager, Marcus Hill.' : 'At the end, add "cc: Marcus Hill, Store Manager".');
+            var run = 0, best = 0;
+            for (i = bodyFrom; i < bodyTo; i++) {
+              var Pl = items[i].P;
+              if (items[i].k === 'p' && Pl.li && Pl.li.t === 'b' && /\S/.test(items[i].t)) { run++; if (run > best) best = run; }
+              else if (items[i].k === 'p' && !/\S/.test(items[i].t)) continue;
+              else run = 0;
+            }
+            add('list', 'Bulleted list with at least 3 steps the store will take', '2.2.5, 3.2.2', 2, best >= 3,
+              'Put each step on its own line, select them and press Ctrl+Shift+L (Bullets). ' + best + ' bulleted step(s) so far.');
+            add('enc', 'Enclosure notation for the gift card', '2.2.8', 1, hasEnc, 'Below your name, add a line that says "Enclosure".');
+          }
+          var earned = 0, total = 0;
+          for (i = 0; i < checks.length; i++) { total += checks[i].pts; if (checks[i].pass) earned += checks[i].pts; }
+          return { checks: checks, earned: earned, total: total };
+        };
+
+        // ---------------------------------------------------------------- splices (history), stats
+        C.diff = function (a, b) {
+          var A = a.blocks, Bb = b.blocks, sa = [], sb = [], i, p = 0, s = 0;
+          for (i = 0; i < A.length; i++) sa.push(JSON.stringify(A[i]));
+          for (i = 0; i < Bb.length; i++) sb.push(JSON.stringify(Bb[i]));
+          while (p < sa.length && p < sb.length && sa[p] === sb[p]) p++;
+          while (s < sa.length - p && s < sb.length - p && sa[sa.length - 1 - s] === sb[sb.length - 1 - s]) s++;
+          var d = null, secChanged = JSON.stringify(a.sec) !== JSON.stringify(b.sec);
+          if (p < sa.length - s || p < sb.length - s) d = { i: p, n: sa.length - s - p, b: clone(Bb.slice(p, sb.length - s)) };
+          if (secChanged) { d = d || { i: 0, n: 0, b: [] }; d.s = clone(b.sec); }
+          return d;
+        };
+        C.applySplice = function (doc, d) {
+          if (!d || typeof d !== 'object') return doc;
+          var i = Math.max(0, Math.min(doc.blocks.length, d.i | 0)), n = Math.max(0, d.n | 0), bl = Array.isArray(d.b) ? clone(d.b) : [];
+          bl = bl.filter(function (B) { return B && (B.k === 'p' || B.k === 'pb' || (B.k === 'tbl' && Array.isArray(B.rows) && B.rows.length)); });
+          for (var k = 0; k < bl.length; k++) sanitizeBlock(bl[k]);
+          doc.blocks.splice.apply(doc.blocks, [i, n].concat(bl));
+          if (d.s && typeof d.s === 'object') doc.sec = clone(d.s);
+          return ensureDoc(doc);
+        };
+        C.inverse = function (before, d) {
+          var inv = { i: d.i, n: d.b.length, b: clone(before.blocks.slice(d.i, d.i + d.n)) };
+          if (d.s) inv.s = clone(before.sec);
+          return inv;
+        };
+        function sanitizePara(P) {
+          if (!Array.isArray(P.runs)) P.runs = [];
+          P.runs = P.runs.filter(function (r) { return r && typeof r.t === 'string'; });
+          P.k = 'p';
+          if (P.li && (typeof P.li !== 'object')) delete P.li;
+        }
+        function sanitizeBlock(B) {
+          if (B.k === 'p') sanitizePara(B);
+          else if (B.k === 'tbl') {
+            var nc = 0, r, c;
+            for (r = 0; r < B.rows.length; r++) { if (!Array.isArray(B.rows[r])) B.rows[r] = []; nc = Math.max(nc, B.rows[r].length); }
+            nc = Math.max(1, Math.min(10, nc));
+            for (r = 0; r < B.rows.length; r++) { for (c = 0; c < nc; c++) { if (!B.rows[r][c] || typeof B.rows[r][c] !== 'object') B.rows[r][c] = mkCell(); sanitizePara(B.rows[r][c]); } B.rows[r].length = nc; }
+          }
+        }
+        C.sanitizeDoc = function (doc) {
+          if (!doc || typeof doc !== 'object' || !Array.isArray(doc.blocks)) return null;
+          var d = { v: 1, blocks: clone(doc.blocks).filter(function (B) { return B && (B.k === 'p' || B.k === 'pb' || (B.k === 'tbl' && Array.isArray(B.rows) && B.rows.length)); }), sec: doc.sec && typeof doc.sec === 'object' ? clone(doc.sec) : null };
+          for (var i = 0; i < d.blocks.length; i++) sanitizeBlock(d.blocks[i]);
+          return ensureDoc(d);
+        };
+        // which kinds of log entries count as edits
+        C.isEdit = function (e) { return !!(e && e.d); };
+        C.stats = function (log, prior) {
+          var st = { edits: 0, undos: 0, shortcuts: 0, shortcutList: {}, pastesOut: 0, pastedChars: 0, pastes: [], copies: 0 }, i, k;
+          if (prior) {
+            st.edits = +prior.edits || 0; st.undos = +prior.undos || 0; st.shortcuts = +prior.shortcuts || 0; st.pastesOut = +prior.pastesOut || 0; st.pastedChars = +prior.pastedChars || 0;
+            if (prior.shortcutList) for (k in prior.shortcutList) if (prior.shortcutList.hasOwnProperty(k)) st.shortcutList[k] = +prior.shortcutList[k] || 0;
+            if (Array.isArray(prior.pastes)) st.pastes = prior.pastes.slice(0, 50);
+          }
+          for (i = 0; i < (log || []).length; i++) {
+            var e = log[i];
+            if (!e) continue;
+            if (e.d) st.edits++;
+            if (e.k === 'undo') st.undos++;
+            if (e.ks) { var n = Math.max(1, +e.n || 1); st.shortcuts += n; st.shortcutList[e.ks] = (st.shortcutList[e.ks] || 0) + n; }
+            if (e.k === 'paste' && e.src === 'out') { st.pastesOut++; st.pastedChars += +e.len || 0; if (st.pastes.length < 50) st.pastes.push({ t: +e.t || 0, len: +e.len || 0, x: String(e.x || '').slice(0, 160) }); }
+          }
+          return st;
+        };
+        // formatting summary of one paragraph (review inspector)
+        C.paraInfo = function (doc, addr) {
+          var P = getP(doc, addr);
+          if (!P) return null;
+          var ep = effPara(P), fonts = {}, sizes = {}, fx = {}, i;
+          for (i = 0; i < P.runs.length; i++) {
+            if (!/\S/.test(P.runs[i].t)) continue;
+            var e = eff(P, P.runs[i]);
+            fonts[e.f] = 1; sizes[e.z] = 1;
+            if (e.b) fx.Bold = 1; if (e.i) fx.Italic = 1; if (e.u) fx.Underline = 1; if (e.s) fx.Strikethrough = 1; if (e.h) fx.Highlight = 1; if (e.c && e.c !== '#000000' && !sty(P).c) fx['Font color'] = 1;
+          }
+          if (!P.runs.length) { var m = eff(P, P.mk || {}); fonts[m.f] = 1; sizes[m.z] = 1; }
+          return {
+            style: sty(P).name, fonts: Object.keys(fonts), sizes: Object.keys(sizes).map(Number).sort(function (a, b) { return a - b; }), effects: Object.keys(fx),
+            align: { l: 'Left', c: 'Center', r: 'Right', j: 'Justify' }[ep.al] || 'Left', ls: ep.ls, sb: ep.sb, sa: ep.sa, il: ep.il, fi: ep.fi,
+            list: P.li ? (P.li.t === 'n' ? 'Numbered' : 'Bulleted') + ' list, level ' + ((P.li.l | 0) + 1) : '', words: wc(ptext(P)), empty: !plen(P)
+          };
+        };
+        return C;
+      })();
+      // ===================== Letter Lab: teacher review + replay =====================
+      var C = Core;
+      function $(id) { return document.getElementById(id); }
+      var PREVIEW_KEY = 'letter-lab-preview';
+      var CK_EVERY = 20, GAP_MIN = 250, GAP_MAX = 2500;
+      var docEl = $('doc'), pageEl = $('page'), scrollEl = $('docscroll');
+      var R = null, shown = null, raf = null, speed = 4, zoom = 100;
+      var esc = C.esc;
+
+      function fmtDur(ms) {
+        var s = Math.max(0, Math.round((+ms || 0) / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+        return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+      }
+      function initials(n) { var p = String(n || '?').split(/\s+/); return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); }
+      function docKey(d) { return JSON.stringify({ b: d.blocks, s: d.sec }); }
+      function str(x, n) { return String(x === undefined || x === null ? '' : x).slice(0, n || 300); }
+
+      // ---------------------------------------------------------------- build the replay
+      function build(art) {
+        var ops = (Array.isArray(art.log) ? art.log : []).filter(function (o) { return o && typeof o === 'object' && typeof o.k === 'string'; });
+        var scen = C.scenarioId(art.scenario);
+        var base = C.sanitizeDoc(art.base) || C.starter(scen);
+        var doc = C.clone(base), ck = {}, i, ct = [], c = 0, last = 0;
+        ck[0] = JSON.stringify(doc);
+        for (i = 0; i < ops.length; i++) {
+          try { if (ops[i].d) C.applySplice(doc, ops[i].d); } catch (e) { /* a damaged entry is skipped */ }
+          if ((i + 1) % CK_EVERY === 0) ck[i + 1] = JSON.stringify(doc);
+          var t = +ops[i].t || last, dt = t - last;
+          c += Math.max(GAP_MIN, Math.min(GAP_MAX, isFinite(dt) ? dt : GAP_MIN));
+          ct.push(c); last = t;
+        }
+        var subDoc = C.sanitizeDoc(art.doc);
+        var final = subDoc || doc;
+        var mismatch = !!subDoc && docKey(doc) !== docKey(subDoc);
+        return { art: art, ops: ops, ck: ck, ct: ct, totalC: c + 600, N: ops.length, final: final, mismatch: mismatch, scen: scen,
+          totalReal: (art.stats && +art.stats.timeSpentMs) || last, k: ops.length, pos: c + 600, cache: null, doc: final, insp: null };
+      }
+      function docAt(k) {
+        if (!(R.cache && R.cache.k <= k && k - R.cache.k < CK_EVERY * 2)) {
+          var b = Math.floor(k / CK_EVERY) * CK_EVERY;
+          while (!R.ck[b] && b > 0) b -= CK_EVERY;
+          R.cache = { k: b, doc: JSON.parse(R.ck[b]) };
+        }
+        while (R.cache.k < k) { try { if (R.ops[R.cache.k].d) C.applySplice(R.cache.doc, R.ops[R.cache.k].d); } catch (e) { /* skip */ } R.cache.k++; }
+        return R.cache.doc;
+      }
+      function kAt(pos) {
+        var lo = 0, hi = R.N;
+        while (lo < hi) { var mid = (lo + hi) >> 1; if (R.ct[mid] <= pos) lo = mid + 1; else hi = mid; }
+        return lo;
+      }
+
+      // ---------------------------------------------------------------- render the letter at step k
+      function layout(doc) {
+        var g = C.pageGeom(doc.sec), sec = doc.sec || {};
+        var avail = scrollEl.clientWidth - 40, maxZ = scrollEl.clientHeight > 700 && avail > 1000 ? 140 : 100;
+        zoom = Math.max(40, Math.min(maxZ, Math.floor(avail / g.w * 20) * 5));
+        pageEl.style.width = g.w + 'px';
+        pageEl.style.padding = g.t + 'px ' + g.r + 'px ' + g.b + 'px ' + g.l + 'px';
+        pageEl.style.zoom = zoom / 100;
+        var hh = $('hf-h'), ff = $('hf-f');
+        hh.style.top = Math.max(16, g.t / 2 - 10) + 'px'; hh.style.left = g.l + 'px'; hh.style.right = g.r + 'px';
+        ff.style.bottom = Math.max(16, g.b / 2 - 10) + 'px'; ff.style.left = g.l + 'px'; ff.style.right = g.r + 'px';
+        hh.innerHTML = (sec.pn === 'top' ? '<span style="float:right">1</span>' : '') + esc(str(sec.hd, 120)); hh.className = 'hf' + (sec.hd || sec.pn === 'top' ? '' : ' empty');
+        var kids = docEl.children, ch = g.h - g.t - g.b, base = pageEl.getBoundingClientRect().top, z = zoom / 100, starts = [], start = g.t, forced = false, i;
+        pageEl.style.minHeight = g.h + 'px';
+        for (i = 0; i < kids.length; i++) {
+          var r = kids[i].getBoundingClientRect(), top = (r.top - base) / z, bot = (r.bottom - base) / z;
+          if (kids[i].className.indexOf('pb') === 0) { forced = true; continue; }
+          if (forced || (bot - start > ch + 1 && top > start)) { starts.push(top); start = top; forced = false; }
+        }
+        var edBot = (docEl.getBoundingClientRect().bottom - base) / z;
+        pageEl.style.minHeight = Math.max(g.h, (starts.length ? starts[starts.length - 1] - g.t : 0) + g.h, edBot + g.b) + 'px';
+        var h = '';
+        for (i = 0; i < starts.length; i++) h += '<div class="pgline" style="top:' + Math.round(starts[i] - 4) + 'px"><span>Page ' + (i + 2) + '</span></div>';
+        $('pglines').innerHTML = h;
+        ff.innerHTML = (sec.pn === 'bottom' ? '<span style="float:right">' + (starts.length + 1) + '</span>' : '') + esc(str(sec.ft, 120)); ff.className = 'hf' + (sec.ft || sec.pn === 'bottom' ? '' : ' empty');
+      }
+      function hlRange(op, doc) {
+        if (!op || !op.d || typeof op.d !== 'object') return null;
+        var i = Math.max(0, op.d.i | 0), n = Array.isArray(op.d.b) ? op.d.b.length : 0;
+        if (!n) return [Math.max(0, i - 1), Math.max(0, i - 1)];
+        return [i, Math.min(doc.blocks.length - 1, i + n - 1)];
+      }
+      function show(k, opts) {
+        opts = opts || {};
+        R.k = k;
+        var atEnd = k >= R.N, doc = atEnd ? R.final : docAt(k), op = k > 0 ? R.ops[k - 1] : null;
+        R.doc = doc;
+        var hl = op && !atEnd ? hlRange(op, doc) : null;
+        docEl.innerHTML = C.render(doc, { hl: hl });
+        layout(doc);
+        if (hl && !opts.noScroll) {
+          var el = docEl.querySelector('[data-b="' + hl[0] + '"]');
+          if (el) { var er = el.getBoundingClientRect(), sr = scrollEl.getBoundingClientRect(); if (er.top < sr.top + 20 || er.bottom > sr.bottom - 60) scrollEl.scrollTop += er.top - sr.top - sr.height / 3; }
+        }
+        if (R.insp) markInsp();
+        var now = $('now');
+        if (op && !atEnd && opts.caption !== false) {
+          now.innerHTML = (op.ks ? '<span class="ks">' + esc(str(op.ks, 40)) + (+op.n > 1 ? ' &times;' + (+op.n) : '') + '</span>' : '') + esc(str(op.cap || op.k, 160));
+          now.className = 'now show';
+        } else now.className = 'now';
+        $('final-tag').className = 'final-tag' + (atEnd ? '' : ' hide');
+        updateBar();
+      }
+      // click a paragraph: its formatting
+      docEl.addEventListener('click', function (e) {
+        if (!R) return;
+        var p = e.target.closest('p[data-b]');
+        if (!p) return;
+        var a = { b: +p.getAttribute('data-b') };
+        if (p.hasAttribute('data-r')) { a.r = +p.getAttribute('data-r'); a.c = +p.getAttribute('data-c'); }
+        R.insp = a; markInsp();
+      });
+      function markInsp() {
+        var prev = docEl.querySelector('.ipick'); if (prev) prev.className = prev.className.replace(/ ipick\b/, '');
+        var a = R.insp, info = a ? C.paraInfo(R.doc, a) : null, box = $('insp');
+        if (!info) { R.insp = null; box.innerHTML = '<span class="muted">Click a paragraph to see its formatting.</span>'; return; }
+        var q = 'p[data-b="' + a.b + '"]' + (C.inCell(a) ? '[data-r="' + a.r + '"][data-c="' + a.c + '"]' : ':not([data-r])'), el = docEl.querySelector(q);
+        if (el) el.className += ' ipick';
+        function chip(t, warn) { return '<span class="chipi' + (warn ? ' warn' : '') + '">' + esc(t) + '</span>'; }
+        var h = '<span class="lab">' + (C.inCell(a) ? 'Table cell' : 'Paragraph ' + (a.b + 1)) + '</span>' + chip(info.style + ' style');
+        h += chip(info.fonts.join(' / ') || 'Aptos', info.fonts.length > 1) + chip(info.sizes.join(' / ') + ' pt', info.sizes.some(function (z) { return z < 11 || z > 12; }) && !info.empty);
+        h += chip(info.align, info.align !== 'Left' && !info.empty) + chip('Line ' + info.ls, info.ls > 1.16) + chip('Before ' + info.sb + ' pt') + chip('After ' + info.sa + ' pt');
+        if (info.il) h += chip('Left indent ' + Math.round(info.il / 72 * 100) / 100 + '"');
+        if (info.fi) h += chip((info.fi > 0 ? 'First line ' : 'Hanging ') + Math.round(Math.abs(info.fi) / 72 * 100) / 100 + '"', info.fi > 0);
+        if (info.list) h += chip(info.list);
+        if (info.effects.length) h += chip(info.effects.join(', '));
+        h += '<span class="muted">' + (info.empty ? 'empty line' : info.words + ' words') + '</span>';
+        box.innerHTML = h;
+      }
+
+      // ---------------------------------------------------------------- replay controls
+      var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+      function playing() { return raf !== null; }
+      function setPlayIcon() { $('play').innerHTML = playing() ? PAUSE : PLAY; $('play').setAttribute('aria-label', playing() ? 'Pause replay' : 'Play replay'); }
+      function updateBar() {
+        var p = R.totalC ? Math.min(1, R.pos / R.totalC) : 1;
+        $('scrub').value = Math.round(p * 1000);
+        $('fill').style.width = (p * 100) + '%';
+        var tReal = R.k >= R.N ? R.totalReal : (R.k > 0 ? +R.ops[R.k - 1].t || 0 : 0);
+        $('time').innerHTML = fmtDur(tReal) + ' <span>/ ' + fmtDur(R.totalReal) + '</span>';
+      }
+      function pause() { if (raf !== null) cancelAnimationFrame(raf); raf = null; setPlayIcon(); }
+      function play() {
+        if (!R || !R.N) return;
+        if (R.k >= R.N) { R.pos = 0; R.cache = null; show(0, { caption: false }); }
+        var lastTs = null;
+        function frame(ts) {
+          if (lastTs === null) lastTs = ts;
+          R.pos += (ts - lastTs) * speed; lastTs = ts;
+          if (R.pos >= R.totalC) { R.pos = R.totalC; show(R.N); pause(); return; }
+          var k = kAt(R.pos);
+          if (k !== R.k) show(k); else updateBar();
+          raf = requestAnimationFrame(frame);
+        }
+        raf = requestAnimationFrame(frame);
+        setPlayIcon();
+      }
+      $('play').addEventListener('click', function () { if (playing()) pause(); else play(); });
+      $('scrub').addEventListener('input', function () {
+        if (!R) return;
+        pause();
+        R.pos = +this.value / 1000 * R.totalC;
+        show(R.pos >= R.totalC ? R.N : kAt(R.pos));
+      });
+      $('speeds').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-speed]'); if (!b) return;
+        speed = +b.getAttribute('data-speed');
+        var bs = this.querySelectorAll('button'), i; for (i = 0; i < bs.length; i++) bs[i].className = bs[i] === b ? 'on' : '';
+      });
+      $('tofinal').addEventListener('click', function () { if (!R) return; pause(); R.pos = R.totalC; show(R.N); });
+      document.addEventListener('keydown', function (e) {
+        if (!R || e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+        if (e.key === ' ') { e.preventDefault(); if (playing()) pause(); else play(); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault(); pause();
+          var k = Math.max(0, Math.min(R.N, R.k + (e.key === 'ArrowRight' ? 1 : -1)));
+          R.pos = k >= R.N ? R.totalC : (k > 0 ? R.ct[k - 1] : 0);
+          show(k);
+        }
+      });
+      var FMT_KINDS = { fmt: 1, para: 1, 'case': 1, table: 1, sec: 1, spell: 1, replace: 1 };
+      function renderMarks() {
+        var h = '', i, step = Math.max(1, Math.ceil(R.N / 300));
+        for (i = 0; i < R.N; i++) {
+          var op = R.ops[i], cls = null;
+          if (op.k === 'paste' && op.src === 'out') cls = 'p';
+          else if (op.k === 'undo') cls = 'u';
+          else if (FMT_KINDS[op.k] && op.d) cls = 'f';
+          else if (op.k === 'type' && op.d && i % step === 0) cls = '';
+          if (cls === null) continue;
+          h += '<span class="mk ' + cls + '" style="left:' + (R.ct[i] / R.totalC * 100).toFixed(2) + '%"></span>';
+        }
+        $('marks').innerHTML = h;
+      }
+
+      // ---------------------------------------------------------------- side panel
+      function renderSide(art, sub) {
+        var st = art.stats && typeof art.stats === 'object' ? art.stats : {}, live = C.stats(R.ops, art.prior), h = '', i;
+        var checks = Array.isArray(art.checks) && art.checks.length ? art.checks : C.grade(R.final, R.scen).checks;
+        var earned = 0, total = 0;
+        for (i = 0; i < checks.length; i++) { total += +checks[i].pts || 0; if (checks[i].pass) earned += +checks[i].pts || 0; }
+        var list = st.shortcutList && typeof st.shortcutList === 'object' ? st.shortcutList : live.shortcutList, names = Object.keys(list).sort(function (a, b) { return (+list[b] || 0) - (+list[a] || 0); });
+        var words = st.words !== undefined ? +st.words || 0 : C.wordCount(R.final);
+        var pastesOut = st.pastesOut !== undefined ? +st.pastesOut || 0 : live.pastesOut, pastedChars = st.pastedChars !== undefined ? +st.pastedChars || 0 : live.pastedChars;
+        var pastes = Array.isArray(st.pastes) ? st.pastes : live.pastes;
+        h += '<div class="card"><h2>Summary</h2><div class="tiles">' +
+          '<div class="tile"><b>' + fmtDur(st.timeSpentMs || R.totalReal) + '</b><span>time spent</span></div>' +
+          '<div class="tile"><b>' + (+(st.edits !== undefined ? st.edits : live.edits) || 0) + '</b><span>edits</span></div>' +
+          '<div class="tile"><b>' + words + '</b><span>words written</span></div>' +
+          '<div class="tile"><b>' + (+(st.shortcuts !== undefined ? st.shortcuts : live.shortcuts) || 0) + '</b><span>keyboard shortcuts used</span></div>' +
+          '<div class="tile"><b>' + (+(st.undos !== undefined ? st.undos : live.undos) || 0) + '</b><span>undos</span></div>' +
+          '<div class="tile' + (pastesOut ? ' alert' : '') + '"><b>' + pastesOut + '</b><span>outside pastes' + (pastesOut ? ' (' + pastedChars + ' chars)' : '') + '</span></div>' +
+          '</div>';
+        if (names.length) {
+          h += '<div class="chips">';
+          for (i = 0; i < names.length && i < 16; i++) h += '<span class="chip">' + esc(str(names[i], 30)) + (+list[names[i]] > 1 ? ' &times;' + (+list[names[i]]) : '') + '</span>';
+          h += '</div>';
+        }
+        h += '</div>';
+        h += '<div class="card"><h2>Pasted from outside <span class="count' + (pastesOut ? ' part' : '') + '">' + pastesOut + '</span></h2>';
+        if (!pastesOut) h += '<p class="note" style="font-size:12px;color:#5d6b78">No text was pasted from outside the activity. Copying and pasting inside the letter is not counted.</p>';
+        else {
+          h += '<ul class="pastes">';
+          for (i = 0; i < pastes.length && i < 20; i++) {
+            var pz = pastes[i] || {};
+            h += '<li><span class="pm">Pasted ' + (+pz.len || 0) + ' characters from outside</span> at ' + fmtDur(pz.t) + '<q>&ldquo;' + esc(str(pz.x, 160)) + ((+pz.len || 0) > 160 ? '&hellip;' : '') + '&rdquo;</q></li>';
+          }
+          h += '</ul><p class="note" style="font-size:11.5px;color:#6b7785;margin-top:4px">Red marks on the replay bar show when. Pasting is allowed; this is for a conversation about the student&rsquo;s own writing (3.1.3).</p>';
+        }
+        h += '</div>';
+        h += '<div class="card"><h2>Checklist <span class="count' + (earned === total ? '' : ' part') + '">' + earned + ' / ' + total + '</span></h2><ul class="checks">';
+        for (i = 0; i < checks.length; i++) {
+          var k = checks[i] || {};
+          h += '<li class="' + (k.pass ? 'ok' : '') + '"><span class="ic ' + (k.pass ? 'yes' : 'no') + '">' + (k.pass ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '&times;') + '</span>' +
+            '<div class="tx">' + esc(str(k.label, 200)) + '<div class="meta">Standard ' + esc(str(k.std, 40)) + '</div>' + (!k.pass && k.hint ? '<div class="why">' + esc(str(k.hint, 300)) + '</div>' : '') + '</div><span class="pt">' + (k.pass ? +k.pts || 0 : 0) + '/' + (+k.pts || 0) + '</span></li>';
+        }
+        h += '</ul></div>';
+        var sc = C.SCENARIOS[R.scen], card = sc.card;
+        h += '<div class="card"><details><summary>Assignment: ' + esc(sc.name) + '</summary><p style="font-size:12px;color:#44505c;margin:6px 0">' + esc(card.story) + '</p><dl>';
+        for (i = 0; i < card.facts.length; i++) h += '<dt>' + esc(card.facts[i][0]) + '</dt><dd>' + esc(card.facts[i][1]) + '</dd>';
+        h += '</dl>' + (art.settings && typeof art.settings === 'object' ? '<p style="font-size:11.5px;color:#6b7785;margin-top:6px">Live checklist shown to the student: ' + (art.settings.showChecklist === false ? 'no' : 'yes') + '.</p>' : '') + '</details></div>';
+        $('side').innerHTML = h;
+        if (sub && typeof sub.score === 'number' && typeof sub.maxScore === 'number' && sub.maxScore !== total) $('score-v').textContent = sub.score + ' / ' + sub.maxScore;
+        else $('score-v').textContent = earned + ' / ' + total;
+        $('score').className = 'score show';
+      }
+
+      function load(art, meta) {
+        pause();
+        if (!art || typeof art !== 'object') { message('This submission has no letter data.'); return; }
+        R = build(art);
+        $('replay').style.display = '';
+        renderMarks();
+        R.pos = R.totalC;
+        show(R.N, { caption: false });
+        scrollEl.scrollTop = 0;
+        setPlayIcon();
+        renderSide(art, meta.sub);
+        $('who').className = 'who show';
+        $('who-name').textContent = meta.name || 'Student';
+        $('avatar').textContent = initials(meta.name);
+        var dt = meta.date ? new Date(meta.date) : null;
+        $('who-date').textContent = dt && !isNaN(dt.getTime()) ? 'Submitted ' + dt.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        var w = $('warn');
+        if (R.mismatch) { w.textContent = 'The replay could not rebuild every step exactly (for example after an older version of the activity). The final view shows the submitted letter.'; w.className = 'banner warn show'; }
+        else if (art.prior && art.prior.droppedOps) { w.textContent = 'This was a long session: the replay starts after the first ' + (+art.prior.droppedOps || 0) + ' steps, which were folded in to keep the submission small. Totals include them.'; w.className = 'banner warn show'; }
+        else w.className = 'banner warn';
+      }
+      function message(msg) {
+        $('side').innerHTML = '<div class="card"><div class="msg">' + esc(msg) + '</div></div>';
+        $('replay').style.display = 'none';
+      }
+      window.addEventListener('resize', function () { if (R) { clearTimeout(load.tm); load.tm = setTimeout(function () { show(R.k, { caption: false, noScroll: true }); }, 80); } });
+
+      // ---------------------------------------------------------------- full screen (teachers on Chromebooks)
+      function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+      function updateFs() {
+        var on = !!fsElement();
+        $('btn-fs').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + (on ? '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>' : '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>') + '</svg>' + (on ? 'Exit full screen' : 'Full screen');
+        $('btn-fs').title = on ? 'Exit full screen (Esc)' : 'Full screen (Esc to exit)';
+      }
+      function fsNote() { var b = $('fs-banner'); b.textContent = 'Full screen isn\u2019t allowed here; turn on Fullscreen in the Zest settings for this activity.'; b.className = 'banner warn show'; setTimeout(function () { b.className = 'banner warn'; }, 9000); }
+      $('btn-fs').addEventListener('click', function () {
+        if (fsElement()) { var ex = document.exitFullscreen || document.webkitExitFullscreen; try { var q = ex && ex.call(document); if (q && q.catch) q.catch(function () { /* already out */ }); } catch (e) { /* ignore */ } return; }
+        if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { fsNote(); return; }
+        var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+        try { var p = req.call(el); if (p && p.catch) p.catch(fsNote); } catch (e) { fsNote(); }
+      });
+      document.addEventListener('fullscreenchange', updateFs);
+      document.addEventListener('webkitfullscreenchange', updateFs);
+      updateFs();
+
+      // ---------------------------------------------------------------- sample submission (made-up student)
+      function makeSample() {
+        var seed = 20261118;
+        function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        var scen = 'cover', doc = C.starter(scen), log = [], t = 0;
+        function step(k, cap, fn, a, b, extra) {
+          t += Math.round((a + rnd() * (b - a)) * 1000);
+          var before = C.clone(doc); fn(doc); C.ensureDoc(doc);
+          var e = { t: t, k: k, cap: cap }, d = C.diff(before, doc), x;
+          if (d) e.d = d;
+          if (extra) for (x in extra) if (extra.hasOwnProperty(x)) e[x] = extra[x];
+          log.push(e);
+        }
+        function find(s) { for (var i = 0; i < doc.blocks.length; i++) if (doc.blocks[i].k === 'p' && C.ptext(doc.blocks[i]).indexOf(s) === 0) return i; return -1; }
+        function all(fn) { for (var i = 0; i < doc.blocks.length; i++) if (doc.blocks[i].k === 'p') fn(doc.blocks[i]); }
+        function end(b) { return { b: b, o: C.plen(doc.blocks[b]) }; }
+        function type(b, o, text, a1, b1) {
+          var words = C.wc(text);
+          step('type', 'Typed \u201c' + C.snip(text.trim(), 40) + '\u201d (' + words + ' word' + (words === 1 ? '' : 's') + ')', function (d) { var P = d.blocks[b]; C.insText(d, { b: b, o: o }, text, C.fmtAt(P, o)); }, a1 || 4, b1 || 9);
+        }
+        function replace(a, w, n) {
+          step('replace', 'Replaced ' + (n > 1 ? n + ' \u00d7 ' : '') + '\u201c' + C.snip(a, 20) + '\u201d with \u201c' + C.snip(w, 20) + '\u201d', function (d) {
+            for (var i = 0; i < d.blocks.length; i++) {
+              var P = d.blocks[i]; if (P.k !== 'p') continue;
+              var at = C.ptext(P).indexOf(a);
+              while (at >= 0) { var f = C.fmtAt(P, at + 1); C.deleteText(P, at, at + a.length); if (w) C.insText(d, { b: i, o: at }, w, f); at = C.ptext(P).indexOf(a, at + w.length); }
+            }
+          }, 8, 16);
+        }
+        log.push({ t: 0, k: 'nav', cap: 'Opened the starter draft' });
+        step('nav', 'Selected all', function () {}, 14, 25, { ks: 'Ctrl+A' });
+        step('para', 'Aligned left (13 paragraphs)', function () { all(function (P) { delete P.al; }); }, 2, 4, { ks: 'Ctrl+L' });
+        step('para', 'Line spacing 1 (13 paragraphs)', function () { all(function (P) { P.ls = 1; }); }, 3, 6, { ks: 'Ctrl+1' });
+        step('para', 'Paragraph settings (left, no indent, 1 spacing, 0/8 pt) (13 paragraphs)', function () { all(function (P) { delete P.fi; }); }, 12, 20);
+        step('fmt', 'Font Aptos on \u201c[Your Name] 418 Oak Street\u2026\u201d', function () { all(function (P) { for (var i = 0; i < P.runs.length; i++) delete P.runs[i].f; }); }, 6, 10);
+        step('fmt', 'Font size 12 pt on \u201c[Your Name] 418 Oak Street\u2026\u201d', function () { all(function (P) { for (var i = 0; i < P.runs.length; i++) P.runs[i].z = 12; }); }, 4, 7);
+        step('nav', 'Replace', function () {}, 5, 9, { ks: 'Ctrl+H' });
+        replace('[Your Name]', 'Avery Student', 2);
+        var bd = 0; while (bd < doc.blocks.length && C.plen(doc.blocks[bd])) bd++; // first empty line, under the return address
+        type(bd, 0, 'November 18, 2026', 9, 15);
+        step('para', 'Centered paragraph \u201cNovember 18, 2026\u201d', function (d) { d.blocks[bd].al = 'c'; }, 3, 5, { ks: 'Ctrl+E' });
+        step('undo', 'Undo: Centered paragraph \u201cNovember 18, 2026\u201d', function (d) { delete d.blocks[bd].al; }, 3, 6, { ks: 'Ctrl+Z' });
+        step('type', 'New paragraph (Enter)', function (d) { C.splitPara(d, end(bd)); }, 2, 4);
+        var bs = find('1150 Front');
+        step('type', 'Typed \u201cConway, AR 72032\u201d (3 words)', function (d) { var np = C.splitPara(d, end(bs)); C.insText(d, np, 'Conway, AR 72032', C.fmtAt(d.blocks[bs], 1)); }, 8, 14);
+        var bdear = find('Dear');
+        step('type', 'Typed \u201c:\u201d (1 word)', function (d) { var P = d.blocks[bdear]; C.deleteText(P, C.plen(P) - 1, C.plen(P)); C.insText(d, end(bdear), ':', C.fmtAt(P, 1)); }, 6, 10);
+        replace('part-time job at your store', 'part-time Sales Associate position at Riverbend Outfitters', 1);
+        var b1 = find('I am writing');
+        step('fmt', 'Bold on \u201cSales Associate\u201d', function (d) { var P = d.blocks[b1], at = C.ptext(P).indexOf('Sales Associate'); C.setChar(d, { b: b1, o: at }, { b: b1, o: at + 15 }, { b: 1 }); }, 7, 12, { ks: 'Ctrl+B' });
+        step('nav', 'Spelling', function () {}, 9, 14, { ks: 'F7' });
+        step('spell', 'Spelling: changed \u201cbeleive\u201d to \u201cbelieve\u201d', function (d) { var P = d.blocks[b1], at = C.ptext(P).indexOf('beleive'); C.deleteText(P, at, at + 7); C.insText(d, { b: b1, o: at }, 'believe', C.fmtAt(P, at)); }, 3, 6);
+        replace(' [Tell about your skills, your experiance, and when you are available to work.]', '', 1);
+        var b2 = find('I am responsable');
+        type(b2, C.plen(doc.blocks[b2]), ' I volunteer at the Conway Animal Shelter, so I am used to helping people.', 30, 55);
+        var pasted = 'Every Saturday I greet visitors, answer the phone and keep the front desk organized, which taught me to stay patient and friendly even when it gets busy. In Introduction to Business at Conway High School I also learned how a store keeps track of its inventory and why good customer service brings people back again and again. I would bring that same care to Riverbend Outfitters.';
+        step('paste', 'Pasted ' + pasted.length + ' characters from outside', function (d) { var np = C.splitPara(d, end(b2)); C.insText(d, np, pasted, C.fmtAt(d.blocks[b2], 1)); }, 70, 110, { ks: 'Ctrl+V', src: 'out', len: pasted.length, x: pasted.slice(0, 160) });
+        var b3 = b2 + 1;
+        step('type', 'New paragraph (Enter)', function (d) { C.splitPara(d, end(b3)); }, 6, 9);
+        type(b3 + 1, 0, 'I am available on Saturdays and two evenings a week after school. ', 20, 35);
+        type(b3 + 1, C.plen(doc.blocks[b3 + 1]), 'Thank you for your time, and I hope to talk with you about the job soon.', 25, 40);
+        var bc = find('Sincerely');
+        type(bc, C.plen(doc.blocks[bc]), ',', 8, 12);
+        step('type', 'New paragraph (Enter)', function (d) { C.splitPara(d, end(bc)); }, 2, 4);
+        var bn = doc.blocks.length - 1;
+        step('type', 'Typed \u201cEnclosure\u201d (1 word)', function (d) { var np = C.splitPara(d, end(bn)); C.insText(d, np, 'Enclosure', C.fmtAt(d.blocks[bn], 1)); }, 10, 16);
+        step('nav', 'Moved to the start', function () {}, 5, 8, { ks: 'Ctrl+Home' });
+        var g = C.grade(doc, scen), st = C.stats(log);
+        return {
+          format: 'letter-lab/1', scenario: scen, card: C.SCENARIOS[scen].card, base: null, log: log, doc: doc,
+          checks: g.checks, earned: g.earned, total: g.total,
+          stats: { timeSpentMs: t + 38000, edits: st.edits, undos: st.undos, shortcuts: st.shortcuts, shortcutList: st.shortcutList, words: C.wordCount(doc), pastesOut: st.pastesOut, pastedChars: st.pastedChars, pastes: st.pastes },
+          settings: { letterType: scen, showChecklist: true, maxScore: 0 }
+        };
+      }
+
+      // ---------------------------------------------------------------- start-up
+      Zest.onReady(function () {
+        if (shown === 'live') return;
+        shown = 'live';
+        $('preview-banner').className = 'banner preview';
+        if (!Zest.isReviewMode()) { message('This page is only available in SpeedGrader review mode.'); return; }
+        var sub = Zest.getSubmission();
+        if (!sub || !sub.artifacts) { docEl.innerHTML = ''; message('No submission yet from this student.'); return; }
+        load(sub.artifacts, { name: sub.userName || 'Student', date: sub.submittedAt, sub: sub });
+      });
+      setTimeout(function () {
+        if (shown || Zest.isReady()) return;
+        shown = 'preview';
+        var mine = null;
+        try { var raw = sessionStorage.getItem(PREVIEW_KEY); if (raw) mine = JSON.parse(raw); } catch (e) { mine = null; }
+        $('preview-banner').className = 'banner preview show';
+        function showSample() {
+          $('pv-title').textContent = 'Sample submission (preview)';
+          $('pv-text').textContent = 'A made-up student, so you can try the replay. In SpeedGrader this shows the real student\u2019s work.';
+          load(makeSample(), { name: 'Avery Student', date: '2026-11-18T14:37:00' });
+        }
+        function showMine() {
+          $('pv-title').textContent = 'Your preview submission';
+          $('pv-text').textContent = 'What a teacher sees in SpeedGrader. Press play to watch it rebuild.';
+          load(mine.artifacts, { name: 'You (preview)', date: mine.submittedAt });
+        }
+        if (mine && mine.artifacts) {
+          $('pv-tabs').style.display = 'inline-flex';
+          showMine();
+          $('pv-tabs').addEventListener('click', function (e) {
+            var s = e.target.getAttribute && e.target.getAttribute('data-src'); if (!s) return;
+            var b = this.querySelectorAll('button'), i; for (i = 0; i < b.length; i++) b[i].className = b[i] === e.target ? 'on' : '';
+            if (s === 'mine') showMine(); else showSample();
+          });
+        } else showSample();
+      }, 1200);
+      setPlayIcon();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "zestSpec": "1.0",
+  "name": "Letter Lab: Business Letters",
+  "version": "1.0.0",
+  "description": "Introduction to Business word-processing simulation. Students fix and finish a business letter in a familiar, Word-style editor (ribbon, styles, paragraph settings, lists, tables, spelling, Find and Replace, Word keyboard shortcuts): a cover letter for a part-time job, an order letter with an order table, or a reply to a customer complaint with a bulleted list. Block format, consistent font and spacing, letter parts, enclosure and cc notations are auto-graded with a live checklist tied to the Arkansas standards (2.2.1, 2.2.3, 2.2.4, 2.2.5, 2.2.8, 3.1.3, 3.2.1); SpeedGrader shows the finished letter, replays every edit and flags text pasted from outside.",
+  "author": "Virtual Arkansas",
+  "grading": "auto",
+  "mainFile": "index.html",
+  "reviewFile": "review.html",
+  "permissions": ["fullscreen"],
+  "tags": ["business", "introduction to business", "word processing", "business letter", "cover letter", "block format", "word", "keyboard shortcuts", "high school", "middle school", "auto-graded"],
+  "parameters": [
+    {
+      "key": "letterType",
+      "type": "select",
+      "label": "Letter type",
+      "options": ["Cover letter", "Order letter", "Customer complaint reply"],
+      "default": "Cover letter"
+    },
+    {
+      "key": "showChecklist",
+      "type": "boolean",
+      "label": "Show students the live checklist",
+      "default": true
+    },
+    {
+      "key": "maxScore",
+      "type": "number",
+      "label": "Points possible (0 = use the checklist total of 24)",
+      "min": 0,
+      "max": 1000,
+      "default": 0
+    }
+  ],
+  "sandbox": {
+    "allowScripts": true,
+    "allowSameOrigin": true,
+    "allowPopups": false,
+    "allowForms": true,
+    "allowModals": false,
+    "allowTopNavigation": false
+  }
+}
