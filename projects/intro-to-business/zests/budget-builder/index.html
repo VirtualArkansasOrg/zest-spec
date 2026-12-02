@@ -3310,7 +3310,7 @@
           if (b !== null) { var fn = buttons[+b].run; if (!fn || fn() !== false) closeDialog(); }
         };
         var f = d.querySelector(opt.focus || 'input, select, .flist div, button.primary');
-        if (f) setTimeout(function () { try { f.focus(); if (f.select) f.select(); } catch (e) { /* ignore */ } }, 0);
+        if (f) { try { f.focus(); if (f.select) f.select(); } catch (e) { /* ignore */ } }
         return d;
       }
       function closeDialog() { if (!dlgState) return; $('overlay').className = 'overlay'; dlgState = null; $('dlg').innerHTML = ''; focusGrid(); }
