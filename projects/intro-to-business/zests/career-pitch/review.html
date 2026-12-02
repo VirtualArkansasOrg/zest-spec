@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review: Career Pitch</title>
+  <link rel="icon" href="data:,">
+  <script src="/public/zest-bridge.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #eef2f5; color: #1f2a33; overflow: hidden; font-size: 13px; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    #app { height: 100%; display: flex; flex-direction: column; margin: 0 auto; }
+    .fsb { display: inline-flex; align-items: center; gap: 6px; height: 32px; border: 1px solid #c8d0d8; background: #fff; border-radius: 8px; padding: 0 11px; cursor: pointer; font-weight: 600; color: #7c2d12; white-space: nowrap; }
+    .fsb:hover { background: #fdf0ea; }
+    .fsb.on { background: #fadccd; border-color: #f0b49a; }
+    @media (max-width: 1000px) { .fsb span { display: none; } }
+    .top { display: flex; align-items: center; gap: 10px; padding: 9px 14px 7px; flex: none; }
+    .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(145deg, #ea6a2f, #c2410c); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 3px 8px rgba(194,65,12,0.3); }
+    h1 { font-size: 17px; color: #7c2d12; line-height: 1.15; }
+    .sub { font-size: 12px; color: #5d6b78; }
+    .spacer { flex: 1; }
+    .who { display: none; align-items: center; gap: 9px; background: #fff; border-radius: 999px; padding: 4px 14px 4px 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); min-width: 0; }
+    .who.show { display: flex; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #7e57c2; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
+    .who-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who-date { font-size: 11.5px; color: #66737f; white-space: nowrap; }
+    .score { display: none; background: #c2410c; color: #fff; border-radius: 10px; padding: 4px 12px; text-align: center; line-height: 1.1; }
+    .score.show { display: block; }
+    .score b { font-size: 18px; display: block; }
+    .score span { font-size: 10.5px; opacity: 0.9; }
+    .banner { margin: 0 14px 7px; padding: 6px 12px; border-radius: 10px; font-size: 12.5px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; flex: none; }
+    .banner.show { display: flex; }
+    .banner.preview { background: #efeafc; color: #45367a; border: 1px solid #ddd3f5; }
+    .banner.warn { background: #fff4e0; color: #7a4a00; border: 1px solid #f4dcaa; }
+    .banner a { color: #5a3fb0; font-weight: 700; }
+    .banner .tabs2 { display: inline-flex; background: #fff; border-radius: 999px; padding: 2px; gap: 2px; }
+    .banner .tabs2 button { border: none; background: transparent; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; color: #5a4a8a; cursor: pointer; }
+    .banner .tabs2 button.on { background: #6a4fb3; color: #fff; }
+
+    .main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 14px 12px; }
+    .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .side { width: 320px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .book { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(20,40,60,0.12); position: relative; }
+    .now { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(20, 40, 58, 0.9); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 9px; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 20; }
+    .now.show { opacity: 1; }
+    .now .ks { display: inline-block; background: #ffd54f; color: #3b2b00; border-radius: 4px; padding: 0 5px; margin-right: 6px; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+    .final-tag { position: absolute; right: 12px; bottom: 36px; background: rgba(255,255,255,0.95); color: #2e7d32; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); z-index: 20; }
+    .final-tag.hide { display: none; }
+
+    .replay { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 6px 10px; box-shadow: 0 1px 4px rgba(20,40,60,0.1); flex: none; }
+    .play { width: 40px; height: 40px; border-radius: 50%; border: none; background: #c2410c; color: #fff; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(194,65,12,0.35); }
+    .play:hover { background: #9a3412; }
+    .play svg { width: 18px; height: 18px; }
+    .track { position: relative; flex: 1; min-width: 60px; height: 40px; }
+    .track input { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 40px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; z-index: 2; }
+    .track input:focus { outline: none; }
+    .track input::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+    .track input::-moz-range-track { height: 6px; background: transparent; }
+    .track input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #c2410c; margin-top: -6px; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+    .track input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #c2410c; }
+    .rail { position: absolute; left: 9px; right: 9px; top: 17px; height: 6px; border-radius: 3px; background: #e2e8ee; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, #ea8a5b, #c2410c); width: 100%; }
+    .marks { position: absolute; left: 9px; right: 9px; top: 27px; height: 9px; pointer-events: none; }
+    .mk { position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; margin-left: -3px; background: #c2410c; }
+    .mk.u { background: #d62839; border-radius: 1px; transform: rotate(45deg); }
+    .mk.c { background: #f08c00; }
+    .time { font-size: 12.5px; font-variant-numeric: tabular-nums; color: #33414e; white-space: nowrap; font-weight: 600; }
+    .time span { color: #8a97a3; font-weight: 500; }
+    .speeds { display: flex; background: #eef2f5; border-radius: 8px; padding: 2px; flex: none; }
+    .speeds button { border: none; background: transparent; font-size: 12px; font-weight: 700; color: #4c5966; padding: 0 9px; height: 30px; border-radius: 6px; cursor: pointer; }
+    .speeds button.on { background: #fff; color: #c2410c; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .endbtn { border: 1px solid #c8d0d8; background: #fff; border-radius: 6px; height: 30px; padding: 0 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .hint { font-size: 11px; color: #7b8792; padding: 0 4px; flex: none; }
+    .hint i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: 0; }
+
+    .card { background: #fff; border-radius: 12px; padding: 11px 13px; box-shadow: 0 1px 4px rgba(20,40,60,0.08); }
+    .card h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5d6b78; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .tile { background: #fbf3ee; border-radius: 10px; padding: 7px 6px; text-align: center; }
+    .tile b { display: block; font-size: 18px; color: #7c2d12; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .tile span { font-size: 10.5px; color: #5d6b78; line-height: 1.2; display: block; }
+    .tile.wide { grid-column: span 3; text-align: left; display: flex; align-items: center; gap: 10px; }
+    .tile.wide b { font-size: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .chip { font-family: Consolas, Menlo, monospace; font-size: 11px; background: #fff; border: 1px solid #d6dee6; border-radius: 5px; padding: 1px 6px; color: #33414e; }
+    .count { font-size: 12px; font-weight: 800; color: #fff; background: #2e7d32; border-radius: 999px; padding: 2px 9px; letter-spacing: 0; text-transform: none; }
+    .count.part { background: #e08a00; }
+    .checks { list-style: none; }
+    .checks li { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f0f3f5; font-size: 12.5px; line-height: 1.35; }
+    .checks li:last-child { border-bottom: none; }
+    .ic { width: 18px; height: 18px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; margin-top: 1px; font-weight: 800; font-size: 11px; }
+    .ic.yes { background: #2e7d32; }
+    .ic.no { background: #fdecea; color: #c0392b; }
+    .checks .tx { flex: 1; min-width: 0; }
+    .checks .meta { font-size: 10.5px; color: #7b8792; }
+    .checks .why { font-size: 11.5px; color: #8a4b0f; margin-top: 2px; }
+    .checks .pt { font-size: 11px; font-weight: 700; color: #56606b; white-space: nowrap; }
+    .checks li.ok .pt { color: #2e7d32; }
+    .amts { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .amts td { padding: 2px 0; }
+    .amts td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .amts tr.sec td { padding-top: 6px; font-size: 10.5px; text-transform: uppercase; color: #6b7785; font-weight: 700; }
+    details summary { cursor: pointer; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #5d6b78; font-weight: 700; }
+    .msg { padding: 40px 20px; text-align: center; color: #5d6b78; font-size: 14px; }
+    #app { min-height: 600px; }
+    .fsb svg { width: 15px; height: 15px; }
+    .fsnote { position: fixed; right: 14px; top: 52px; z-index: 80; background: #fff; color: #33414e; border: 1px solid #e3c3b4; border-radius: 8px; padding: 8px 12px; max-width: 320px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); display: none; }
+    .fsnote.show { display: block; }
+    .book { flex-direction: row; }
+    .rthumbs { width: 132px; flex: none; overflow-y: auto; background: #f5f7f9; border-right: 1px solid #e3e8ed; padding: 8px 6px 8px 4px; }
+    .rth { display: flex; gap: 3px; margin-bottom: 8px; cursor: pointer; }
+    .rth .n { width: 14px; font-size: 10.5px; color: #6b7785; text-align: right; flex: none; }
+    .rth .n i { display: block; font-style: normal; color: #9a3412; font-size: 10px; }
+    .rth .b { width: 108px; height: 61px; position: relative; overflow: hidden; border: 1px solid #d3dae1; border-radius: 3px; background: #fff; flex: none; }
+    .rth .b .sl { transform: scale(0.1125); pointer-events: none; }
+    .rth.on .b { border: 2px solid #c2410c; }
+    .rth.hid .b { opacity: 0.5; }
+    .rth.chg .b { box-shadow: 0 0 0 3px #ffd54f; }
+    .rth.m .b { border-style: dashed; }
+    .viewer { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+    .vbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #e3e8ed; flex: none; min-height: 38px; }
+    .vbar .vt { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+    .vbar .vt span { font-weight: 500; color: #6b7785; }
+    .vbtn { display: inline-flex; align-items: center; gap: 6px; height: 28px; border: 1px solid #c8d0d8; background: #fff; border-radius: 7px; padding: 0 10px; cursor: pointer; font-weight: 600; font-size: 12px; white-space: nowrap; color: #33414e; }
+    .vbtn:hover { background: #fdf0ea; }
+    .vbtn.primary { background: #c2410c; border-color: #c2410c; color: #fff; }
+    .vbtn.primary:hover { background: #9a3412; }
+    .vbtn svg { width: 14px; height: 14px; }
+    .stagewrap { flex: 1; min-height: 0; position: relative; background: #e6e9ed; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .rstage { position: relative; box-shadow: 0 2px 10px rgba(30,40,50,0.18); background: #fff; overflow: hidden; }
+    .rstage .ob.hl { outline: 3px solid #ffd54f; outline-offset: 2px; }
+    .rstage .ob.act { cursor: pointer; }
+    .rnotes { flex: none; border-top: 1px solid #e3e8ed; padding: 6px 12px; font-size: 12.5px; color: #33414e; height: 58px; overflow-y: auto; line-height: 1.4; background: #fff; }
+    .rnotes b { color: #6b7785; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; margin-right: 6px; }
+    .rnotes .none { color: #9aa5b1; font-style: italic; }
+    .now { bottom: 70px; }
+    .final-tag { bottom: 66px; }
+    .mk.x { background: #7e57c2; }
+    .mk.s { background: #2e7d32; }
+    .mk.n { background: #9aa5b1; width: 5px; height: 5px; }
+    .tiles { grid-template-columns: 1fr 1fr 1fr; }
+    .xlist { list-style: none; font-size: 12.5px; }
+    .xlist li { padding: 5px 0; border-bottom: 1px solid #f0f3f5; display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+    .xlist li:last-child { border-bottom: none; }
+    .xlist li:hover { color: #9a3412; }
+    .xlist .tm { font-variant-numeric: tabular-nums; color: #6b7785; font-size: 11.5px; width: 38px; flex: none; }
+    .tile.warn b { color: #7e57c2; }
+    .setl { font-size: 12px; color: #44505c; line-height: 1.5; margin-top: 6px; }
+    /* rendered slides (shared by the editor, thumbnails, the slide show and the review page) */
+    .sl { position: absolute; left: 0; top: 0; width: 960px; height: 540px; overflow: hidden; transform-origin: 0 0; color: #1f2937; font-family: Arial, Arimo, sans-serif; }
+    .sl .deco { position: absolute; left: 0; top: 0; width: 960px; height: 540px; pointer-events: none; }
+    .ob { position: absolute; box-sizing: border-box; }
+    .ob.auto { height: auto; }
+    .ob .shp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .ob-icon .shp { pointer-events: none; }
+    .lhit { position: absolute; left: -7px; right: -7px; top: -7px; bottom: -7px; }
+    .obfill, .obline { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
+    .ob .tx { position: relative; box-sizing: border-box; width: 100%; height: 100%; padding: 6px 10px; display: flex; flex-direction: column; white-space: pre-wrap; overflow-wrap: break-word; word-wrap: break-word; line-height: 1.18; outline: none; cursor: text; }
+    .ob.auto .tx { height: auto; }
+    .ob-shape .tx { position: absolute; left: 0; top: 0; padding: 6px 14px; }
+    .ob .tx .p { position: relative; min-height: 1em; }
+    .ob .tx .p[data-bu="1"]::before { content: '\2022'; position: absolute; left: var(--bl, 0); color: var(--bc, currentColor); font-weight: normal; font-style: normal; }
+    .ob .tx .p:first-child { margin-top: 0 !important; }
+    .ob .tx.prompt { color: #8a95a1 !important; }
+    .sl .lnk { color: inherit; text-decoration: underline; text-decoration-color: currentColor; }
+    .sl a.lnk { cursor: pointer; }
+    .ftr { position: absolute; top: 500px; height: 24px; font-size: 13px; line-height: 24px; white-space: nowrap; overflow: hidden; opacity: 0.85; z-index: 900; font-family: Arial, Arimo, sans-serif; }
+    .abadge { position: absolute; width: 20px; height: 20px; background: #fff; color: #333; border: 1.5px solid #888; font-size: 13px; font-family: Arial, sans-serif; display: flex; align-items: center; justify-content: center; z-index: 950; line-height: 1; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .mph { outline: 1px dashed rgba(120,130,140,0.7); }
+    /* slide show */
+    .ss { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2000; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: default; user-select: none; -webkit-user-select: none; }
+    .ss-stage { position: relative; overflow: hidden; background: #000; }
+    .ss-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; }
+    .ss-layer.cur { z-index: 2; }
+    .ss .ob.act { cursor: pointer; }
+    .ss .ob.act:hover { filter: brightness(1.08); }
+    .ss-end { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #000; color: #e6e6e6; display: none; align-items: flex-start; justify-content: center; padding-top: 40px; font: 15px Arial, sans-serif; z-index: 5; }
+    .ss-blank { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: none; z-index: 6; }
+    .ss-note { position: absolute; right: 14px; bottom: 12px; background: rgba(0,0,0,0.6); color: #fff; font: 12px Arial, sans-serif; padding: 4px 10px; border-radius: 6px; opacity: 0; transition: opacity 0.4s; pointer-events: none; z-index: 7; }
+    .ss-note.on { opacity: 1; animation: ssnote 4s forwards; }
+    @keyframes ssnote { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+    .ss-bar { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 4px; background: rgba(30,30,30,0.72); border-radius: 8px; padding: 4px; opacity: 0; transition: opacity 0.25s; z-index: 8; font: 12px Arial, sans-serif; color: #fff; }
+    .ss.bar-on .ss-bar, .ss-bar:hover, .ss-bar:focus-within { opacity: 1; }
+    .ss-bar button { border: none; background: transparent; color: #fff; height: 28px; min-width: 28px; padding: 0 8px; border-radius: 5px; cursor: pointer; font: 12px Arial, sans-serif; }
+    .ss-bar button:hover { background: rgba(255,255,255,0.18); }
+    .ss-pos { padding: 0 6px; white-space: nowrap; }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      #app { height: auto; }
+      .main { flex-direction: column; }
+      .book { flex: none; height: 480px; }
+      .side { width: auto; overflow: visible; }
+      .top { flex-wrap: wrap; }
+      .replay { flex-wrap: wrap; }
+      .track { order: 5; flex-basis: 100%; }
+      .rthumbs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v4M8 21h8M7 13l3-3 2 2 4-4"/></svg></div>
+      <div><h1>Career Pitch</h1><div class="sub" id="sub">Teacher review &middot; replay how the presentation was built</div></div>
+      <div class="spacer"></div>
+      <button class="fsb" id="btn-fs" title="Full screen (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span id="fs-label">Full screen</span></button>
+      <div class="score" id="score"><b id="score-v"></b><span>checklist points</span></div>
+      <div class="who" id="who"><div class="avatar" id="avatar">?</div><div style="min-width:0"><div class="who-name" id="who-name"></div><div class="who-date" id="who-date"></div></div></div>
+    </header>
+    <div class="fsnote" id="fsnote" role="status"></div>
+    <div class="banner preview" id="preview-banner">
+      <b id="pv-title">Sample submission (preview)</b>
+      <span id="pv-text">A made-up student, so you can try the replay. In SpeedGrader this shows the real student&rsquo;s work.</span>
+      <span class="spacer"></span>
+      <span class="tabs2" id="pv-tabs" style="display:none"><button data-src="mine" class="on">Your preview</button><button data-src="sample">Avery&rsquo;s sample</button></span>
+      <a href="index.html">&larr; Back to the activity</a>
+    </div>
+    <div class="banner warn" id="warn"></div>
+
+    <main class="main">
+      <section class="left">
+        <div class="book">
+          <nav class="rthumbs" id="rthumbs" aria-label="Slides"></nav>
+          <div class="viewer">
+            <div class="vbar"><div class="vt" id="vt"></div><button class="vbtn primary" id="btn-play-show" title="Play the presentation as a slide show (Esc to end)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M10 8l5 2.5-5 2.5z" fill="currentColor"/></svg>Play slide show</button></div>
+            <div class="stagewrap" id="stagewrap"><div class="rstage" id="rstage"></div></div>
+            <div class="rnotes" id="rnotes"></div>
+            <div class="now" id="now"></div>
+            <div class="final-tag" id="final-tag">Final presentation</div>
+          </div>
+        </div>
+        <div class="replay" id="replay">
+          <button class="play" id="play" aria-label="Play replay" title="Play replay (Space)"></button>
+          <div class="time" id="time">0:00 <span>/ 0:00</span></div>
+          <div class="track">
+            <div class="rail"><div class="fill" id="fill"></div></div>
+            <div class="marks" id="marks"></div>
+            <input type="range" id="scrub" min="0" max="1000" value="1000" step="1" aria-label="Replay position">
+          </div>
+          <div class="speeds" id="speeds" role="group" aria-label="Replay speed"><button data-speed="1">1x</button><button data-speed="4" class="on">4x</button><button data-speed="16">16x</button></div>
+          <button class="endbtn" id="tofinal" title="Jump to the final presentation">Final</button>
+        </div>
+        <div class="hint">Long pauses are shortened in the replay; the clock shows the student&rsquo;s real time. Marks:<i style="background:#9aa5b1"></i>new slide<i style="background:#f08c00"></i>design, master, transition or animation<i style="background:#7e57c2"></i>outside paste<i style="background:#2e7d32"></i>slide show<i style="background:#d62839"></i>undo</div>
+      </section>
+      <aside class="side" id="side"><div class="card"><div class="msg">Loading submission&hellip;</div></div></aside>
+    </main>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      // ===== Career Pitch core: deck model, operations, themes, slide rendering, grading =====
+      // Shared verbatim by index.html and review.html (and unit-tested in Node).
+      var Core = (function () {
+        'use strict';
+
+        var W = 960, H = 540;
+
+        // ---------- small utilities ----------
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+        function has(o, k) { return o != null && Object.prototype.hasOwnProperty.call(o, k); }
+        function keys(o) { var a = [], k; for (k in o) if (has(o, k)) a.push(k); return a; }
+        function num(v, d) { v = +v; return isFinite(v) ? v : (d || 0); }
+        function clamp(v, a, b) { v = num(v, a); return v < a ? a : v > b ? b : v; }
+        function safeColor(c) { return /^#[0-9a-fA-F]{6}$/.test(String(c)) ? String(c) : ''; }
+        function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+        function safeHref(h) {
+          h = String(h == null ? '' : h);
+          if (/^#(next|prev|first|last|return|sl:\d{1,7})$/.test(h)) return h;
+          if (/^https?:\/\/[^\s<>"'`\\]{1,500}$/i.test(h)) return h;
+          return '';
+        }
+        function fixUrl(u) {
+          u = String(u || '').replace(/^\s+|\s+$/g, '');
+          if (!u) return '';
+          if (/^www\./i.test(u) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(u)) u = 'https://' + u;
+          return /^https?:\/\//i.test(u) ? safeHref(u) : '';
+        }
+        function fmtDur(ms) {
+          var s = Math.max(0, Math.round((ms || 0) / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+          return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+        }
+
+        // ---------- fonts ----------
+        var FONTS = [
+          ['Arial', "Arial, Arimo, 'Liberation Sans', Helvetica, sans-serif"],
+          ['Calibri Light', "'Calibri Light', Carlito, 'Segoe UI Light', Arial, sans-serif"],
+          ['Georgia', "Georgia, Gelasio, 'Times New Roman', Tinos, serif"],
+          ['Trebuchet MS', "'Trebuchet MS', 'Segoe UI', Ubuntu, Arial, sans-serif"],
+          ['Verdana', "Verdana, 'DejaVu Sans', Geneva, sans-serif"],
+          ['Tahoma', "Tahoma, 'DejaVu Sans', Arial, sans-serif"],
+          ['Times New Roman', "'Times New Roman', Tinos, 'Liberation Serif', Times, serif"],
+          ['Courier New', "'Courier New', Cousine, 'Liberation Mono', monospace"],
+          ['Impact', "Impact, 'Arial Black', 'Arial Narrow', sans-serif"]
+        ];
+        var FONT_CSS = {}, FONT_NAMES = [];
+        (function () { for (var i = 0; i < FONTS.length; i++) { FONT_CSS[FONTS[i][0]] = FONTS[i][1]; FONT_NAMES.push(FONTS[i][0]); } })();
+        function fontCss(n) { return FONT_CSS[n] || FONT_CSS.Arial; }
+        function fontKey(n) { return has(FONT_CSS, n) ? n : null; }
+        function fontFromCss(css) {
+          var first = String(css || '').split(',')[0].replace(/["']/g, '').replace(/^\s+|\s+$/g, '').toLowerCase(), i;
+          for (i = 0; i < FONTS.length; i++) if (FONTS[i][1].toLowerCase().indexOf(first) >= 0 && first) return FONTS[i][0];
+          return null;
+        }
+        var SIZES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96];
+        function growSize(s, dir) {
+          var i;
+          if (dir > 0) { for (i = 0; i < SIZES.length; i++) if (SIZES[i] > s + 0.01) return SIZES[i]; return Math.min(400, Math.round(s * 1.1)); }
+          for (i = SIZES.length - 1; i >= 0; i--) if (SIZES[i] < s - 0.01) return SIZES[i];
+          return Math.max(1, Math.round(s * 0.9));
+        }
+
+        // ---------- themes (original designs) ----------
+        function v(bg, t, x, a, extra) { var o = { bg: bg, t: t, x: x, a: a }, k; if (extra) for (k in extra) if (has(extra, k)) o[k] = extra[k]; return o; }
+        var THEMES = {
+          plain: { name: 'Clean White', tf: 'Calibri Light', bf: 'Arial', deco: 'none', v: [
+            v('#ffffff', '#1f2937', '#1f2937', ['#2563eb', '#ea580c', '#16a34a', '#9333ea']),
+            v('#f8fafc', '#0f172a', '#334155', ['#0891b2', '#db2777', '#65a30d', '#ca8a04']),
+            v('#fffbeb', '#422006', '#44403c', ['#b45309', '#0f766e', '#7c3aed', '#be123c']),
+            v('#111827', '#f9fafb', '#e5e7eb', ['#60a5fa', '#fbbf24', '#34d399', '#f472b6'])] },
+          harbor: { name: 'Harbor', tf: 'Georgia', bf: 'Verdana', deco: 'band', v: [
+            v('#ffffff', '#0b2545', '#1f2937', ['#13315c', '#1b98e0', '#8da9c4', '#e4572e']),
+            v('#fbfaf7', '#123c3a', '#1f2937', ['#0f766e', '#14b8a6', '#99d5c9', '#d97706']),
+            v('#fffafa', '#5c1a2b', '#292524', ['#7f1d1d', '#c2410c', '#e7c9a9', '#1d4ed8']),
+            v('#f7f7f8', '#1c1c1e', '#27272a', ['#3f3f46', '#6366f1', '#a1a1aa', '#ea580c'])] },
+          summit: { name: 'Summit', tf: 'Trebuchet MS', bf: 'Trebuchet MS', deco: 'stripe', v: [
+            v({ g: ['#1e293b', '#0f172a'] }, '#ffffff', '#e2e8f0', ['#f97316', '#38bdf8', '#facc15', '#a3e635']),
+            v({ g: ['#1e1b4b', '#0f0d2e'] }, '#ffffff', '#e0e7ff', ['#f472b6', '#818cf8', '#fbbf24', '#2dd4bf']),
+            v({ g: ['#134e4a', '#042f2e'] }, '#ffffff', '#ccfbf1', ['#fbbf24', '#5eead4', '#fb7185', '#a3e635']),
+            v({ g: ['#27272a', '#09090b'] }, '#ffffff', '#e4e4e7', ['#ef4444', '#f59e0b', '#22d3ee', '#a78bfa'])] },
+          meadow: { name: 'Meadow', tf: 'Verdana', bf: 'Verdana', deco: 'wave', v: [
+            v({ g: ['#f0fdf4', '#dcfce7'] }, '#14532d', '#1f2937', ['#16a34a', '#65a30d', '#0d9488', '#ca8a04']),
+            v({ g: ['#eff6ff', '#dbeafe'] }, '#1e3a8a', '#1f2937', ['#2563eb', '#0891b2', '#7c3aed', '#f59e0b']),
+            v({ g: ['#fdf2f8', '#fce7f3'] }, '#831843', '#1f2937', ['#db2777', '#9333ea', '#f97316', '#0d9488']),
+            v({ g: ['#fefce8', '#fef3c7'] }, '#713f12', '#292524', ['#ca8a04', '#ea580c', '#65a30d', '#2563eb'])] },
+          ember: { name: 'Ember', tf: 'Georgia', bf: 'Tahoma', deco: 'corner', v: [
+            v('#fff7ed', '#7c2d12', '#292524', ['#ea580c', '#dc2626', '#f59e0b', '#0e7490']),
+            v('#fdf4ff', '#581c87', '#27272a', ['#a21caf', '#7c3aed', '#f472b6', '#0891b2']),
+            v('#f0f9ff', '#0c4a6e', '#1f2937', ['#0284c7', '#0d9488', '#f59e0b', '#e11d48']),
+            v('#f5f5f4', '#1c1917', '#292524', ['#57534e', '#b45309', '#a8a29e', '#15803d'])] },
+          metro: { name: 'Metro', tf: 'Tahoma', bf: 'Tahoma', deco: 'bar', v: [
+            v('#ffffff', '#ffffff', '#1f2937', ['#4338ca', '#0ea5e9', '#f59e0b', '#10b981']),
+            v('#ffffff', '#ffffff', '#1f2937', ['#b91c1c', '#f97316', '#0f766e', '#4b5563']),
+            v('#ffffff', '#ffffff', '#1f2937', ['#047857', '#84cc16', '#0369a1', '#a16207']),
+            v('#f8fafc', '#ffffff', '#1e293b', ['#334155', '#06b6d4', '#e11d48', '#eab308'])] },
+          horizon: { name: 'Horizon', tf: 'Trebuchet MS', bf: 'Arial', deco: 'diag', v: [
+            v('#ffffff', '#3b0764', '#1f2937', ['#7c3aed', '#ec4899', '#f59e0b', '#06b6d4']),
+            v('#ffffff', '#0c4a6e', '#1f2937', ['#0284c7', '#22d3ee', '#a3e635', '#f97316']),
+            v('#ffffff', '#7f1d1d', '#1f2937', ['#e11d48', '#fb923c', '#facc15', '#6366f1']),
+            v('#ffffff', '#064e3b', '#1f2937', ['#059669', '#34d399', '#0ea5e9', '#f43f5e'])] }
+        };
+        var THEME_ORDER = ['plain', 'harbor', 'summit', 'meadow', 'ember', 'metro', 'horizon'];
+        function theme(deck) {
+          var T = THEMES[deck && deck.theme] || THEMES.plain, vi = clamp(Math.floor(num(deck && deck.variant)), 0, 3);
+          return { T: T, v: T.v[vi] || T.v[0], id: THEMES[deck && deck.theme] ? deck.theme : 'plain', vi: vi };
+        }
+
+        // ---------- layouts and placeholders ----------
+        var LAYOUTS = {
+          title: { name: 'Title Slide', ph: [['title', 100, 140, 760, 140], ['sub', 100, 296, 760, 90]] },
+          content: { name: 'Title and Content', ph: [['title', 66, 28, 828, 100], ['body', 66, 140, 828, 360]] },
+          two: { name: 'Two Content', ph: [['title', 66, 28, 828, 100], ['body', 66, 140, 404, 360], ['body2', 490, 140, 404, 360]] },
+          section: { name: 'Section Header', ph: [['title', 66, 170, 828, 130], ['sub', 66, 306, 828, 80]] },
+          titleOnly: { name: 'Title Only', ph: [['title', 66, 28, 828, 100]] },
+          blank: { name: 'Blank', ph: [] }
+        };
+        var LAYOUT_ORDER = ['title', 'content', 'two', 'section', 'titleOnly', 'blank'];
+        var PROMPT = { title: 'Click to add title', sub: 'Click to add subtitle', body: 'Click to add text', body2: 'Click to add text' };
+        var BODY_SIZES = [28, 24, 20, 18, 18];
+        function layoutOf(id) { return LAYOUTS[id] ? id : 'content'; }
+
+        // ---------- shapes and icons ----------
+        var SHAPES = {
+          rect: 'Rectangle', round: 'Rounded Rectangle', oval: 'Oval', arrow: 'Arrow: Right', line: 'Line', star: 'Star: 5 Points', callout: 'Speech Bubble',
+          'ab-back': 'Action Button: Back or Previous', 'ab-next': 'Action Button: Forward or Next', 'ab-begin': 'Action Button: Go to Beginning',
+          'ab-end': 'Action Button: Go to End', 'ab-home': 'Action Button: Go Home', 'ab-return': 'Action Button: Return'
+        };
+        var SHAPE_ORDER = ['rect', 'round', 'oval', 'arrow', 'line', 'star', 'callout'];
+        var AB_ORDER = ['ab-back', 'ab-next', 'ab-begin', 'ab-end', 'ab-home', 'ab-return'];
+        var AB_DEFAULT = { 'ab-back': 'prev', 'ab-next': 'next', 'ab-begin': 'first', 'ab-end': 'last', 'ab-home': 'first', 'ab-return': 'return' };
+        function circ(cx, cy, r) { return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0'; }
+        var ICONS = {
+          briefcase: ['Briefcase', 'M3 8h18v11H3z M8 8V5h8v3 M3 13h18 M11 13v2h2v-2'],
+          chart: ['Growth chart', 'M4 3v17h17 M8 16v-4 M12 16V9 M16 16v-6 M7 8l4-3 3 2 5-4'],
+          dollar: ['Dollar', circ(12, 12, 9) + ' M12 5.5v13 M15 8.6c-.7-.9-1.8-1.4-3-1.4-1.7 0-3 .9-3 2.2s1.3 1.9 3 2.2 3 1 3 2.4-1.3 2.3-3 2.3c-1.4 0-2.6-.6-3.2-1.6'],
+          cap: ['Graduation cap', 'M2 9l10-5 10 5-10 5z M6 11v5c3 2.5 9 2.5 12 0v-5 M22 9v6'],
+          handshake: ['Handshake', 'M2 11l4-4 4 2 3-2 4 1 5 4 M6 11.5l4 4c.8.8 2 .8 2.8 0 M9.5 13l3 3c.8.8 2 .8 2.8 0l2.7-2.7 M2 11v4 M22 11v4'],
+          bulb: ['Light bulb', 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z'],
+          target: ['Target', circ(12, 12, 9) + ' ' + circ(12, 12, 5) + ' ' + circ(12, 12, 1.2)],
+          people: ['Team', 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2 20c0-3.5 3-6 7-6s7 2.5 7 6 M16 4.3a3.5 3.5 0 0 1 0 6.4 M18 14c2.4.7 4 2.9 4 6'],
+          person: ['Person', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'],
+          building: ['Office building', 'M4 21V4h11v17 M15 9h5v12 M2 21h20 M7.5 8h1 M11 8h1 M7.5 12h1 M11 12h1 M7.5 16h1 M11 16h1'],
+          calendar: ['Calendar', 'M3 6h18v15H3z M3 10h18 M8 3v5 M16 3v5 M7 14h2 M11 14h2 M15 14h2'],
+          clipboard: ['Clipboard', 'M8 3h8v3H8z M6 4.5H5V21h14V4.5h-1 M8 11h8 M8 15h5'],
+          laptop: ['Laptop', 'M5 5h14v10H5z M2 19h20l-2-4H4z'],
+          megaphone: ['Megaphone', 'M3 10v4h3l9 5V5L6 10z M18 9a4 4 0 0 1 0 6 M6 14l1.5 6h3L9 15'],
+          piggy: ['Piggy bank', 'M4 11c0-3.5 3.5-6 8-6 4 0 7 2 8 5h2v4h-2c-.5 1.4-1.4 2.5-2.6 3.3V20h-3v-1.3a10 10 0 0 1-4.8 0V20h-3v-2C5 16.8 4 14.5 4 11z M15.5 9.5h.01 M10 7.5h4'],
+          globe: ['Globe', circ(12, 12, 9) + ' M3 12h18 M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z'],
+          award: ['Award', circ(12, 9, 6) + ' M8.5 13.8L7 22l5-3 5 3-1.5-8.2'],
+          rocket: ['Rocket', 'M12 2c3.5 2 5 6 5 10l-2 4H9l-2-4c0-4 1.5-8 5-10z M9 16l-3 3 1-5 M15 16l3 3-1-5 ' + circ(12, 9.5, 1.6)],
+          pin: ['Map pin', 'M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z ' + circ(12, 10, 2.5)],
+          clock: ['Clock', circ(12, 12, 9) + ' M12 7v5l3 2'],
+          chat: ['Speech', 'M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5'],
+          gear: ['Gear', circ(12, 12, 3) + ' ' + circ(12, 12, 6.5) + ' M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M4.9 19.1L7 17 M17 7l2.1-2.1'],
+          cart: ['Shopping cart', 'M2 4h3l2.5 11h11L21 7H6 ' + circ(9.5, 19.5, 1.3) + ' ' + circ(17.5, 19.5, 1.3)],
+          bed: ['Hotel', 'M3 19V6 M3 15h18v4 M21 15v-3a3 3 0 0 0-3-3h-7v6 ' + circ(7, 12, 1.8)],
+          plane: ['Airplane', 'M3 12.5l7-1.5 4.5-7h2.2l-2 7.3 5.8.7 1 2-6.8 1.2-1.5 6.8h-2.2l-1-6-6.5 1z']
+        };
+        var ICON_ORDER = ['briefcase', 'chart', 'dollar', 'cap', 'handshake', 'bulb', 'target', 'people', 'person', 'building', 'calendar', 'clipboard', 'laptop', 'megaphone', 'piggy', 'globe', 'award', 'rocket', 'pin', 'clock', 'chat', 'gear', 'cart', 'bed', 'plane'];
+
+        function shapePath(sh, w, h) {
+          var r, i, pts = [], cx = w / 2, cy = h / 2;
+          function f(n) { return Math.round(n * 10) / 10; }
+          switch (sh) {
+            case 'round': case 'ab-back': case 'ab-next': case 'ab-begin': case 'ab-end': case 'ab-home': case 'ab-return':
+              r = Math.min(w, h) * (sh === 'round' ? 0.17 : 0.14);
+              return 'M' + f(r) + ' 0H' + f(w - r) + 'Q' + f(w) + ' 0 ' + f(w) + ' ' + f(r) + 'V' + f(h - r) + 'Q' + f(w) + ' ' + f(h) + ' ' + f(w - r) + ' ' + f(h) + 'H' + f(r) + 'Q0 ' + f(h) + ' 0 ' + f(h - r) + 'V' + f(r) + 'Q0 0 ' + f(r) + ' 0Z';
+            case 'oval': return 'M0 ' + f(cy) + 'A' + f(cx) + ' ' + f(cy) + ' 0 1 0 ' + f(w) + ' ' + f(cy) + 'A' + f(cx) + ' ' + f(cy) + ' 0 1 0 0 ' + f(cy) + 'Z';
+            case 'arrow':
+              var hw = Math.min(w * 0.45, h * 0.9);
+              return 'M0 ' + f(h * 0.25) + 'H' + f(w - hw) + 'V0L' + f(w) + ' ' + f(cy) + 'L' + f(w - hw) + ' ' + f(h) + 'V' + f(h * 0.75) + 'H0Z';
+            case 'star':
+              for (i = 0; i < 10; i++) {
+                var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.4 : 1;
+                pts.push(f(cx + Math.cos(a) * cx * rr) + ' ' + f(cy + 0.1 * h + Math.sin(a) * cy * 1.05 * rr));
+              }
+              return 'M' + pts.join('L') + 'Z';
+            case 'callout':
+              var bh = h * 0.78; r = Math.min(w, bh) * 0.16;
+              return 'M' + f(r) + ' 0H' + f(w - r) + 'Q' + f(w) + ' 0 ' + f(w) + ' ' + f(r) + 'V' + f(bh - r) + 'Q' + f(w) + ' ' + f(bh) + ' ' + f(w - r) + ' ' + f(bh) +
+                'H' + f(w * 0.36) + 'L' + f(w * 0.16) + ' ' + f(h) + 'L' + f(w * 0.22) + ' ' + f(bh) + 'H' + f(r) + 'Q0 ' + f(bh) + ' 0 ' + f(bh - r) + 'V' + f(r) + 'Q0 0 ' + f(r) + ' 0Z';
+            default: return 'M0 0H' + f(w) + 'V' + f(h) + 'H0Z';
+          }
+        }
+        function abGlyph(sh, w, h) {
+          var s = Math.min(w, h) * 0.5, x = w / 2, y = h / 2, d = s / 2;
+          function f(n) { return Math.round(n * 10) / 10; }
+          switch (sh) {
+            case 'ab-back': return 'M' + f(x + d * 0.8) + ' ' + f(y - d) + 'L' + f(x - d) + ' ' + f(y) + 'L' + f(x + d * 0.8) + ' ' + f(y + d) + 'Z';
+            case 'ab-next': return 'M' + f(x - d * 0.8) + ' ' + f(y - d) + 'L' + f(x + d) + ' ' + f(y) + 'L' + f(x - d * 0.8) + ' ' + f(y + d) + 'Z';
+            case 'ab-begin': return 'M' + f(x + d) + ' ' + f(y - d) + 'L' + f(x - d * 0.4) + ' ' + f(y) + 'L' + f(x + d) + ' ' + f(y + d) + 'Z M' + f(x - d) + ' ' + f(y - d) + 'h' + f(d * 0.35) + 'v' + f(2 * d) + 'h' + f(-d * 0.35) + 'Z';
+            case 'ab-end': return 'M' + f(x - d) + ' ' + f(y - d) + 'L' + f(x + d * 0.4) + ' ' + f(y) + 'L' + f(x - d) + ' ' + f(y + d) + 'Z M' + f(x + d) + ' ' + f(y - d) + 'h' + f(-d * 0.35) + 'v' + f(2 * d) + 'h' + f(d * 0.35) + 'Z';
+            case 'ab-home': return 'M' + f(x) + ' ' + f(y - d) + 'L' + f(x + d) + ' ' + f(y) + 'H' + f(x + d * 0.65) + 'V' + f(y + d) + 'H' + f(x - d * 0.65) + 'V' + f(y) + 'H' + f(x - d) + 'Z';
+            case 'ab-return': return 'M' + f(x - d) + ' ' + f(y - d * 0.2) + 'L' + f(x - d * 0.2) + ' ' + f(y - d) + 'V' + f(y - d * 0.55) + 'H' + f(x + d * 0.3) + 'A' + f(d * 0.7) + ' ' + f(d * 0.75) + ' 0 0 1 ' + f(x + d * 0.3) + ' ' + f(y + d) + 'H' + f(x - d * 0.1) + 'V' + f(y + d * 0.55) + 'H' + f(x + d * 0.3) + 'A' + f(d * 0.3) + ' ' + f(d * 0.3) + ' 0 0 0 ' + f(x + d * 0.3) + ' ' + f(y - d * 0.05) + 'H' + f(x - d * 0.2) + 'V' + f(y + d * 0.6) + 'Z';
+          }
+          return '';
+        }
+
+        // ---------- deck model ----------
+        function newDeck() {
+          var d = { v: 1, theme: 'plain', variant: 0, nid: 1, master: { objs: [], title: {}, body: {} }, hf: { num: false, foot: false, ft: '', date: false, dt: '', nt: true }, slides: [] };
+          addSlide(d, 0, 'title');
+          return d;
+        }
+        function emptyPara() { return { r: [] }; }
+        function mkPh(deck, kind, g) {
+          var o = { id: deck.nid++, t: 'ph', ph: kind, x: g[1], y: g[2], w: g[3], h: g[4], paras: [emptyPara()] };
+          return o;
+        }
+        function addSlide(deck, at, lay) {
+          lay = layoutOf(lay);
+          var s = { id: deck.nid++, lay: lay, objs: [], anims: [], notes: '', tr: null, hidden: false, bg: null }, L = LAYOUTS[lay].ph, i;
+          for (i = 0; i < L.length; i++) s.objs.push(mkPh(deck, L[i][0], L[i]));
+          at = clamp(Math.floor(num(at, deck.slides.length)), 0, deck.slides.length);
+          deck.slides.splice(at, 0, s);
+          return s;
+        }
+        function slideIndex(deck, id) { for (var i = 0; i < deck.slides.length; i++) if (deck.slides[i].id === id) return i; return -1; }
+        function getSlide(deck, id) {
+          if (id === 'M') return { id: 'M', lay: 'master', objs: deck.master.objs, anims: [], master: true };
+          var i = slideIndex(deck, id); return i >= 0 ? deck.slides[i] : null;
+        }
+        function getObj(slide, id) { if (!slide) return null; for (var i = 0; i < slide.objs.length; i++) if (slide.objs[i].id === id) return slide.objs[i]; return null; }
+        function objIndex(slide, id) { for (var i = 0; i < slide.objs.length; i++) if (slide.objs[i].id === id) return i; return -1; }
+        function bump(deck, id) { if (typeof id === 'number' && id >= deck.nid) deck.nid = id + 1; }
+        function renumber(deck, o) { o.id = deck.nid++; return o; }
+
+        // ---------- text helpers ----------
+        function paraText(p) { var s = '', i; if (!p || !p.r) return ''; for (i = 0; i < p.r.length; i++) s += String(p.r[i].t || ''); return s; }
+        function objText(o) { if (!o || !o.paras) return ''; var a = [], i; for (i = 0; i < o.paras.length; i++) a.push(paraText(o.paras[i])); return a.join('\n'); }
+        function slideText(s) { var a = [], i; for (i = 0; i < s.objs.length; i++) { var t = objText(s.objs[i]); if (t) a.push(t); } return a.join('\n'); }
+        function wordCount(t) { var m = String(t || '').match(/[^\s]+/g) || [], n = 0, i; for (i = 0; i < m.length; i++) if (/[A-Za-z0-9$]/.test(m[i])) n++; return n; }
+        function titleOf(s) { for (var i = 0; i < s.objs.length; i++) if (s.objs[i].t === 'ph' && s.objs[i].ph === 'title') return objText(s.objs[i]).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); return ''; }
+        function cleanRun(r) {
+          var o = { t: String(r.t == null ? '' : r.t) };
+          if (r.b === 1 || r.b === 0) o.b = r.b;
+          if (r.i === 1 || r.i === 0) o.i = r.i;
+          if (r.u === 1) o.u = 1;
+          if (fontKey(r.f)) o.f = r.f;
+          if (num(r.s) >= 1 && num(r.s) <= 400) o.s = Math.round(num(r.s) * 2) / 2;
+          if (safeColor(r.c)) o.c = r.c;
+          if (safeHref(r.h)) o.h = r.h;
+          return o;
+        }
+        function sameFmt(a, b) { return a.b === b.b && a.i === b.i && a.u === b.u && a.f === b.f && a.s === b.s && a.c === b.c && a.h === b.h; }
+        function cleanPara(p) {
+          var o = { r: [] }, i;
+          if (p && Array.isArray(p.r)) for (i = 0; i < p.r.length; i++) {
+            var r = cleanRun(p.r[i] || {});
+            if (!r.t) continue;
+            var last = o.r[o.r.length - 1];
+            if (last && sameFmt(last, r)) last.t += r.t; else o.r.push(r);
+          }
+          if (p && /^[lcrj]$/.test(p.al)) o.al = p.al;
+          if (p && num(p.l) > 0) o.l = clamp(Math.floor(num(p.l)), 0, 4);
+          if (p && (p.bu === 1 || p.bu === 0)) o.bu = p.bu;
+          return o;
+        }
+
+        // ---------- base styles ----------
+        function phKind(o) { return o.t === 'ph' ? (o.ph === 'body2' ? 'body' : o.ph) : null; }
+        function baseStyle(deck, slide, o) {
+          var th = theme(deck), T = th.T, V = th.v, ms = deck.master || {}, mt = ms.title || {}, mb = ms.body || {};
+          var lay = slide && slide.lay, k = phKind(o), st;
+          if (k === 'title') {
+            var big = lay === 'title' ? 54 : lay === 'section' ? 48 : 40, sz = big;
+            if (num(mt.s) > 0) sz = Math.round(big * num(mt.s) / 40);
+            st = { f: fontKey(mt.f) || T.tf, s: sz, c: safeColor(mt.c) || V.t, b: mt.b === 1 ? 1 : 0, i: mt.i === 1 ? 1 : 0, al: lay === 'title' ? 'c' : 'l', va: lay === 'title' || lay === 'section' ? 'b' : 'm', bu: 0, sizes: null };
+            if (T.deco === 'bar' && lay !== 'title' && lay !== 'section') st.c = safeColor(mt.c) || '#ffffff';
+            if (T.deco === 'bar' && (lay === 'title' || lay === 'section')) st.c = safeColor(mt.c) || '#ffffff';
+            return st;
+          }
+          if (k === 'sub') return { f: fontKey(mb.f) || T.bf, s: 24, c: safeColor(mb.c) || V.x, b: 0, i: 0, al: lay === 'title' ? 'c' : 'l', va: 't', bu: 0, sizes: null };
+          if (k === 'body') return { f: fontKey(mb.f) || T.bf, s: 28, c: safeColor(mb.c) || V.x, b: 0, i: 0, al: 'l', va: 't', bu: 1, sizes: BODY_SIZES };
+          if (o.t === 'shape') return { f: T.bf, s: 18, c: '#ffffff', b: 0, i: 0, al: 'c', va: 'm', bu: 0, sizes: null };
+          return { f: T.bf, s: 18, c: V.x, b: 0, i: 0, al: 'l', va: 't', bu: 0, sizes: null };
+        }
+        function paraSize(base, p) { var l = num(p && p.l); return base.sizes ? base.sizes[clamp(l, 0, 4)] : base.s; }
+        function effSizes(deck, slide, o) {
+          var base = baseStyle(deck, slide, o), out = [], i, j;
+          if (!o.paras) return out;
+          for (i = 0; i < o.paras.length; i++) {
+            var p = o.paras[i], ps = paraSize(base, p);
+            for (j = 0; j < (p.r || []).length; j++) if (/\S/.test(p.r[j].t || '')) out.push(num(p.r[j].s) > 0 ? num(p.r[j].s) : ps);
+          }
+          return out;
+        }
+        function fillOf(deck, o) { var V = theme(deck).v; return o.fill === 'none' ? 'none' : (safeColor(o.fill) || V.a[0]); }
+        function lineOf(deck, o) { return o.line === 'none' ? 'none' : (safeColor(o.line) || ''); }
+
+        // ---------- operations ----------
+        var NONMUT = { ss: 1, load: 1, key: 1, fs: 1 };
+        function findObjs(slide, ids) {
+          var out = [], i; if (!slide || !Array.isArray(ids)) return out;
+          for (i = 0; i < ids.length; i++) { var o = getObj(slide, ids[i]); if (o) out.push(o); }
+          return out;
+        }
+        function eachRun(o, fn) { var i, j; if (!o.paras) return; for (i = 0; i < o.paras.length; i++) for (j = 0; j < o.paras[i].r.length; j++) fn(o.paras[i].r[j], o.paras[i]); }
+        function fmtObjs(deck, slide, objs, f) {
+          var i;
+          for (i = 0; i < objs.length; i++) {
+            var o = objs[i], base = baseStyle(deck, slide, o);
+            if (!o.paras) continue;
+            if (has(f, 'b') || has(f, 'i')) {
+              eachRun(o, function (r) { if (has(f, 'b')) r.b = f.b ? 1 : 0; if (has(f, 'i')) r.i = f.i ? 1 : 0; });
+            }
+            if (has(f, 'u')) eachRun(o, function (r) { if (f.u) r.u = 1; else delete r.u; });
+            if (has(f, 'f')) eachRun(o, function (r) { if (fontKey(f.f)) r.f = f.f; });
+            if (has(f, 'c')) eachRun(o, function (r) { if (safeColor(f.c)) r.c = f.c; else delete r.c; });
+            if (has(f, 's')) eachRun(o, function (r, p) {
+              var cur = num(r.s) > 0 ? num(r.s) : paraSize(base, p);
+              if (f.s === '+') r.s = growSize(cur, 1); else if (f.s === '-') r.s = growSize(cur, -1);
+              else if (num(f.s) >= 1 && num(f.s) <= 400) r.s = Math.round(num(f.s) * 2) / 2;
+            });
+            if (f.clear) eachRun(o, function (r) { delete r.b; delete r.i; delete r.u; delete r.f; delete r.s; delete r.c; });
+            var j;
+            for (j = 0; j < o.paras.length; j++) {
+              var p = o.paras[j];
+              if (has(f, 'al') && /^[lcrj]$/.test(f.al)) p.al = f.al;
+              if (has(f, 'bu')) p.bu = f.bu ? 1 : 0;
+              if (has(f, 'l')) { var nl = num(p.l) + (f.l === '+' ? 1 : f.l === '-' ? -1 : 0); if (nl > 0) p.l = clamp(nl, 0, 4); else delete p.l; }
+            }
+            for (j = 0; j < o.paras.length; j++) o.paras[j] = cleanPara(o.paras[j]);
+            if (has(f, 'va') && /^[tmb]$/.test(f.va)) o.va = f.va;
+          }
+        }
+        var OBJ_PROPS = { x: 1, y: 1, w: 1, h: 1, fill: 1, line: 1, lw: 1, rot: 1, flip: 1, va: 1 };
+        function cleanObj(o) {
+          if (!o || typeof o !== 'object') return null;
+          var t = o.t, c = { id: Math.floor(num(o.id)), t: t, x: clamp(o.x, -2000, 3000), y: clamp(o.y, -2000, 3000), w: clamp(o.w, 2, 4000), h: clamp(o.h, 0, 4000) };
+          if (t === 'ph') { c.ph = /^(title|sub|body|body2)$/.test(o.ph) ? o.ph : 'body'; }
+          else if (t === 'shape') c.sh = has(SHAPES, o.sh) ? o.sh : 'rect';
+          else if (t === 'icon') c.ic = has(ICONS, o.ic) ? o.ic : 'briefcase';
+          else if (t !== 'text') return null;
+          if (t !== 'icon') { c.paras = []; var ps = Array.isArray(o.paras) ? o.paras : [], i; for (i = 0; i < ps.length && i < 200; i++) c.paras.push(cleanPara(ps[i])); if (!c.paras.length) c.paras.push(emptyPara()); }
+          if (o.fill === 'none' || safeColor(o.fill)) c.fill = o.fill;
+          if (o.line === 'none' || safeColor(o.line)) c.line = o.line;
+          if (num(o.lw) > 0) c.lw = clamp(o.lw, 0.5, 20);
+          if (o.flip === 'h' || o.flip === 'v' || o.flip === 'hv') c.flip = o.flip;
+          if (/^[tmb]$/.test(o.va)) c.va = o.va;
+          if (num(o.g) > 0) c.g = Math.floor(num(o.g));
+          if (o.link) { var l = cleanLink(o.link); if (l) c.link = l; }
+          return c;
+        }
+        function cleanLink(l) {
+          if (!l || typeof l !== 'object') return null;
+          if (l.a === 'url') { var u = safeHref(l.url); return /^https?:/i.test(u) ? { a: 'url', url: u } : null; }
+          if (l.a === 'slide') return num(l.id) > 0 ? { a: 'slide', id: Math.floor(num(l.id)) } : null;
+          if (/^(next|prev|first|last|return|none)$/.test(l.a)) return { a: l.a };
+          return null;
+        }
+        var TRANS = ['none', 'fade', 'push', 'wipe', 'split', 'reveal', 'cover', 'zoom'];
+        var TRANS_NAMES = { none: 'None', fade: 'Fade', push: 'Push', wipe: 'Wipe', split: 'Split', reveal: 'Reveal', cover: 'Cover', zoom: 'Zoom' };
+        var TRANS_DIRS = { push: ['b', 'l', 'r', 't'], wipe: ['r', 't', 'l', 'b'], cover: ['r', 'b', 'l', 't'], reveal: ['r', 'l'], split: ['vo', 'vi', 'ho', 'hi'], zoom: ['in', 'out'], fade: ['smooth'], none: [] };
+        var DIR_NAMES = { b: 'From Bottom', t: 'From Top', l: 'From Left', r: 'From Right', vo: 'Vertical Out', vi: 'Vertical In', ho: 'Horizontal Out', hi: 'Horizontal In', 'in': 'In', out: 'Out', smooth: 'Smoothly' };
+        function cleanTr(t) {
+          if (!t || t.ty === 'none' || TRANS.indexOf(t.ty) < 0) return null;
+          var dirs = TRANS_DIRS[t.ty], o = { ty: t.ty, du: Math.round(clamp(num(t.du, 0.7), 0.01, 59) * 100) / 100 };
+          o.dir = dirs.indexOf(t.dir) >= 0 ? t.dir : (dirs[0] || '');
+          return o;
+        }
+        var ANIMS = {
+          appear: ['entr', 'Appear'], fade: ['entr', 'Fade'], fly: ['entr', 'Fly In'], wipe: ['entr', 'Wipe'], zoom: ['entr', 'Zoom'], float: ['entr', 'Float In'],
+          pulse: ['emph', 'Pulse'], grow: ['emph', 'Grow/Shrink'], spin: ['emph', 'Spin'],
+          disappear: ['exit', 'Disappear'], fadeout: ['exit', 'Fade'], flyout: ['exit', 'Fly Out']
+        };
+        var ANIM_ORDER = ['appear', 'fade', 'fly', 'wipe', 'zoom', 'float', 'pulse', 'grow', 'spin', 'disappear', 'fadeout', 'flyout'];
+        var ANIM_DIRS = { fly: ['b', 'l', 'r', 't'], wipe: ['b', 'l', 'r', 't'], flyout: ['b', 'l', 'r', 't'], float: ['u', 'd'] };
+        DIR_NAMES.u = 'Float Up'; DIR_NAMES.d = 'Float Down';
+        var ANIM_DUR = { appear: 0, disappear: 0, fade: 0.5, fadeout: 0.5, fly: 0.5, flyout: 0.5, wipe: 0.5, zoom: 0.5, float: 1, pulse: 0.5, grow: 2, spin: 2 };
+        var STARTS = { click: 'On Click', 'with': 'With Previous', after: 'After Previous' };
+        function cleanAnim(a) {
+          if (!a || !has(ANIMS, a.ef)) return null;
+          var dirs = ANIM_DIRS[a.ef] || [];
+          return { id: Math.floor(num(a.id)), o: Math.floor(num(a.o)), ef: a.ef, dir: dirs.indexOf(a.dir) >= 0 ? a.dir : (dirs[0] || ''),
+            st: has(STARTS, a.st) ? a.st : 'click', du: Math.round(clamp(num(a.du, ANIM_DUR[a.ef]), 0, 59) * 100) / 100, dl: Math.round(clamp(num(a.dl), 0, 59) * 100) / 100 };
+        }
+        function cleanBg(b) {
+          if (!b || typeof b !== 'object') return null;
+          if (b.t === 's' && safeColor(b.c)) return { t: 's', c: b.c };
+          if (b.t === 'g' && safeColor(b.c1) && safeColor(b.c2)) return { t: 'g', c1: b.c1, c2: b.c2, a: Math.round(clamp(num(b.a, 90), 0, 359)) };
+          return null;
+        }
+        function delObjsFrom(slide, ids) {
+          var set = {}, i, n = 0; for (i = 0; i < ids.length; i++) set[ids[i]] = 1;
+          for (i = slide.objs.length - 1; i >= 0; i--) if (set[slide.objs[i].id]) { slide.objs.splice(i, 1); n++; }
+          if (slide.anims) for (i = slide.anims.length - 1; i >= 0; i--) if (set[slide.anims[i].o]) slide.anims.splice(i, 1);
+          return n;
+        }
+        function changeLayout(deck, s, lay) {
+          lay = layoutOf(lay);
+          var L = LAYOUTS[lay].ph, used = {}, i, j, keep = [];
+          for (i = 0; i < L.length; i++) {
+            var kind = L[i][0], found = null;
+            for (j = 0; j < s.objs.length; j++) if (!used[s.objs[j].id] && s.objs[j].t === 'ph' && s.objs[j].ph === kind) { found = s.objs[j]; break; }
+            if (!found && kind === 'sub') for (j = 0; j < s.objs.length; j++) if (!used[s.objs[j].id] && s.objs[j].t === 'ph' && s.objs[j].ph === 'body') { found = s.objs[j]; found.ph = 'sub'; break; }
+            if (!found && kind === 'body') for (j = 0; j < s.objs.length; j++) if (!used[s.objs[j].id] && s.objs[j].t === 'ph' && s.objs[j].ph === 'sub') { found = s.objs[j]; found.ph = 'body'; break; }
+            if (found) { found.x = L[i][1]; found.y = L[i][2]; found.w = L[i][3]; found.h = L[i][4]; used[found.id] = 1; }
+          }
+          var out = [];
+          for (j = 0; j < s.objs.length; j++) {
+            var o = s.objs[j];
+            if (o.t === 'ph' && !used[o.id] && !/\S/.test(objText(o))) continue;
+            out.push(o);
+          }
+          for (i = 0; i < L.length; i++) {
+            var have = false;
+            for (j = 0; j < out.length; j++) if (out[j].t === 'ph' && out[j].ph === L[i][0] && used[out[j].id]) have = true;
+            if (!have) { var ph = mkPh(deck, L[i][0], L[i]); used[ph.id] = 1; keep.push(ph); }
+          }
+          s.objs = keep.concat(out);
+          s.lay = lay;
+          var ids = {}; for (j = 0; j < s.objs.length; j++) ids[s.objs[j].id] = 1;
+          s.anims = (s.anims || []).filter(function (a) { return ids[a.o]; });
+        }
+        function dupSlide(deck, idx) {
+          var src = deck.slides[idx], c = clone(src), map = {}, i;
+          c.id = deck.nid++;
+          for (i = 0; i < c.objs.length; i++) { var old = c.objs[i].id; c.objs[i].id = deck.nid++; map[old] = c.objs[i].id; }
+          for (i = 0; i < c.anims.length; i++) { c.anims[i].id = deck.nid++; c.anims[i].o = map[c.anims[i].o] || c.anims[i].o; }
+          deck.slides.splice(idx + 1, 0, c);
+          return c;
+        }
+        function applyOp(deck, op) {
+          var s, i, objs, o;
+          switch (op.k) {
+            case 'addSl': addSlide(deck, op.at, op.lay); return true;
+            case 'dupSl': i = slideIndex(deck, op.s); if (i < 0) return false; dupSlide(deck, i); return true;
+            case 'delSl':
+              if (!Array.isArray(op.ids)) return false;
+              var n0 = deck.slides.length;
+              deck.slides = deck.slides.filter(function (x) { return op.ids.indexOf(x.id) < 0; });
+              if (!deck.slides.length) addSlide(deck, 0, 'title');
+              return deck.slides.length !== n0 || n0 === 1;
+            case 'movSl':
+              i = slideIndex(deck, op.s); if (i < 0) return false;
+              s = deck.slides.splice(i, 1)[0];
+              deck.slides.splice(clamp(Math.floor(num(op.to)), 0, deck.slides.length), 0, s);
+              return true;
+            case 'lay': s = getSlide(deck, op.s); if (!s || s.master) return false; changeLayout(deck, s, op.lay); return true;
+            case 'hide': s = getSlide(deck, op.s); if (!s || s.master) return false; s.hidden = !!op.v; return true;
+            case 'notes': s = getSlide(deck, op.s); if (!s || s.master) return false; s.notes = String(op.v == null ? '' : op.v).slice(0, 20000); return true;
+            case 'add':
+              s = getSlide(deck, op.s); if (!s || !Array.isArray(op.objs)) return false;
+              for (i = 0; i < op.objs.length; i++) { o = cleanObj(op.objs[i]); if (!o || o.id < 1 || getObj(s, o.id)) continue; if (s.master && o.t === 'ph') continue; s.objs.push(o); bump(deck, o.id); }
+              return true;
+            case 'del': s = getSlide(deck, op.s); if (!s) return false; return delObjsFrom(s, op.ids || []) > 0;
+            case 'set':
+              s = getSlide(deck, op.s); if (!s || !Array.isArray(op.ch)) return false;
+              for (i = 0; i < op.ch.length; i++) {
+                o = getObj(s, op.ch[i] && op.ch[i].o); if (!o) continue;
+                var p = op.ch[i].p || {}, k;
+                for (k in p) if (has(p, k) && OBJ_PROPS[k]) {
+                  if (k === 'fill' || k === 'line') { if (p[k] === 'none' || safeColor(p[k])) o[k] = p[k]; else delete o[k]; }
+                  else if (k === 'flip') { if (/^(h|v|hv)$/.test(p[k])) o.flip = p[k]; else delete o.flip; }
+                  else if (k === 'va') { if (/^[tmb]$/.test(p[k])) o.va = p[k]; }
+                  else o[k] = k === 'w' ? clamp(p[k], 2, 4000) : k === 'h' ? clamp(p[k], 0, 4000) : k === 'lw' ? clamp(p[k], 0.5, 20) : clamp(p[k], -2000, 3000);
+                }
+              }
+              return true;
+            case 'fmt': s = getSlide(deck, op.s); if (!s || !op.f) return false; fmtObjs(deck, s, findObjs(s, op.ids), op.f); return true;
+            case 'tx':
+              s = getSlide(deck, op.s); o = getObj(s, op.o); if (!o || !o.paras || !Array.isArray(op.p)) return false;
+              var a = clamp(Math.floor(num(op.a)), 0, o.paras.length), dn = clamp(Math.floor(num(op.d)), 0, o.paras.length - a), ins = [];
+              for (i = 0; i < op.p.length && i < 200; i++) ins.push(cleanPara(op.p[i]));
+              Array.prototype.splice.apply(o.paras, [a, dn].concat(ins));
+              if (!o.paras.length) o.paras.push(emptyPara());
+              return true;
+            case 'z':
+              s = getSlide(deck, op.s); if (!s) return false;
+              objs = findObjs(s, op.ids); if (!objs.length) return false;
+              var rest = s.objs.filter(function (x) { return objs.indexOf(x) < 0; });
+              if (op.d === 'F') s.objs = rest.concat(objs);
+              else if (op.d === 'B') s.objs = objs.concat(rest);
+              else {
+                var idxs = objs.map(function (x) { return s.objs.indexOf(x); }).sort(function (x, y) { return x - y; });
+                if (op.d === 'f') { for (i = idxs.length - 1; i >= 0; i--) if (idxs[i] < s.objs.length - 1 && objs.indexOf(s.objs[idxs[i] + 1]) < 0) { o = s.objs[idxs[i]]; s.objs[idxs[i]] = s.objs[idxs[i] + 1]; s.objs[idxs[i] + 1] = o; } }
+                else { for (i = 0; i < idxs.length; i++) if (idxs[i] > 0 && objs.indexOf(s.objs[idxs[i] - 1]) < 0) { o = s.objs[idxs[i]]; s.objs[idxs[i]] = s.objs[idxs[i] - 1]; s.objs[idxs[i] - 1] = o; } }
+              }
+              return true;
+            case 'grp': s = getSlide(deck, op.s); objs = findObjs(s, op.ids); if (objs.length < 2) return false; for (i = 0; i < objs.length; i++) objs[i].g = Math.floor(num(op.g)); bump(deck, Math.floor(num(op.g))); return true;
+            case 'ugrp': s = getSlide(deck, op.s); objs = findObjs(s, op.ids); if (!objs.length) return false; for (i = 0; i < objs.length; i++) delete objs[i].g; return true;
+            case 'link': s = getSlide(deck, op.s); o = getObj(s, op.o); if (!o) return false; var l = cleanLink(op.l); if (l) o.link = l; else delete o.link; return true;
+            case 'theme':
+              if (!has(THEMES, op.th)) return false;
+              deck.theme = op.th; deck.variant = clamp(Math.floor(num(op.v)), 0, 3); return true;
+            case 'bg':
+              var bg = cleanBg(op.bg);
+              for (i = 0; i < deck.slides.length; i++) if (op.all || (Array.isArray(op.ids) && op.ids.indexOf(deck.slides[i].id) >= 0)) deck.slides[i].bg = bg;
+              return true;
+            case 'tr':
+              var tr = cleanTr(op.tr);
+              for (i = 0; i < deck.slides.length; i++) if (Array.isArray(op.ids) && op.ids.indexOf(deck.slides[i].id) >= 0) deck.slides[i].tr = tr ? clone(tr) : null;
+              return true;
+            case 'anA':
+              s = getSlide(deck, op.s); if (!s || s.master) return false;
+              var an = cleanAnim(op.a); if (!an || !getObj(s, an.o) || an.id < 1) return false;
+              if (op.rep) s.anims = s.anims.filter(function (x) { return x.o !== an.o; });
+              if (typeof op.at === 'number' && op.at >= 0 && op.at <= s.anims.length) s.anims.splice(op.at, 0, an); else s.anims.push(an);
+              bump(deck, an.id); return true;
+            case 'anS':
+              s = getSlide(deck, op.s); if (!s || !s.anims) return false;
+              for (i = 0; i < s.anims.length; i++) if (s.anims[i].id === op.id) {
+                var m = clone(s.anims[i]), pk; for (pk in op.p) if (has(op.p, pk) && /^(ef|dir|st|du|dl)$/.test(pk)) m[pk] = op.p[pk];
+                if (op.p.ef && op.p.ef !== s.anims[i].ef) { if (!has(op.p, 'du')) m.du = ANIM_DUR[op.p.ef]; if (!has(op.p, 'dir')) m.dir = ''; }
+                m = cleanAnim(m); if (!m) return false; s.anims[i] = m; return true;
+              }
+              return false;
+            case 'anD': s = getSlide(deck, op.s); if (!s || !s.anims) return false; i = s.anims.length; s.anims = s.anims.filter(function (x) { return (op.ids || []).indexOf(x.id) < 0; }); return s.anims.length !== i;
+            case 'anM':
+              s = getSlide(deck, op.s); if (!s || !s.anims) return false;
+              for (i = 0; i < s.anims.length; i++) if (s.anims[i].id === op.id) {
+                var to = i + (op.d > 0 ? 1 : -1); if (to < 0 || to >= s.anims.length) return false;
+                var tmp = s.anims[i]; s.anims[i] = s.anims[to]; s.anims[to] = tmp; return true;
+              }
+              return false;
+            case 'mst':
+              if (!op.p) return false;
+              ['title', 'body'].forEach(function (part) {
+                var src = op.p[part]; if (!src) return;
+                var dst = deck.master[part] || (deck.master[part] = {}), kk;
+                for (kk in src) if (has(src, kk)) {
+                  var val = src[kk];
+                  if (kk === 'f') { if (fontKey(val)) dst.f = val; else delete dst.f; }
+                  else if (kk === 'c') { if (safeColor(val)) dst.c = val; else delete dst.c; }
+                  else if (kk === 's') { if (num(val) >= 8 && num(val) <= 120) dst.s = Math.round(num(val)); else delete dst.s; }
+                  else if (kk === 'b' || kk === 'i') { if (val === 1) dst[kk] = 1; else delete dst[kk]; }
+                }
+              });
+              return true;
+            case 'hf':
+              var h = op.p || {}, hf = deck.hf;
+              if (has(h, 'num')) hf.num = !!h.num;
+              if (has(h, 'foot')) hf.foot = !!h.foot;
+              if (has(h, 'ft')) hf.ft = String(h.ft || '').slice(0, 200);
+              if (has(h, 'date')) hf.date = !!h.date;
+              if (has(h, 'dt')) hf.dt = String(h.dt || '').slice(0, 40);
+              if (has(h, 'nt')) hf.nt = !!h.nt;
+              return true;
+          }
+          return false;
+        }
+
+        // Doc: the deck plus undo/redo, driven only by operations (the replay runs the same code).
+        var UNDO_MAX = 60;
+        function Doc(deck) { this.deck = deck ? clone(deck) : newDeck(); this.undo = []; this.redo = []; }
+        Doc.prototype.apply = function (op) {
+          if (!op || typeof op.k !== 'string') return false;
+          if (NONMUT[op.k]) return true;
+          if (op.k === 'undo') { if (!this.undo.length) return false; this.redo.push(JSON.stringify(this.deck)); this.deck = JSON.parse(this.undo.pop()); return true; }
+          if (op.k === 'redo') { if (!this.redo.length) return false; this.undo.push(JSON.stringify(this.deck)); this.deck = JSON.parse(this.redo.pop()); return true; }
+          var before = JSON.stringify(this.deck), ok;
+          try { ok = applyOp(this.deck, op); } catch (e) { ok = false; }
+          if (!ok) { this.deck = JSON.parse(before); return false; }
+          if (JSON.stringify(this.deck) === before) return false;
+          this.undo.push(before); if (this.undo.length > UNDO_MAX) this.undo.shift();
+          this.redo = [];
+          return true;
+        };
+
+        // ---------- rendering ----------
+        function bgCss(b) {
+          if (!b) return '#ffffff';
+          if (typeof b === 'string') return safeColor(b) || '#ffffff';
+          if (b.g) return 'linear-gradient(160deg,' + (safeColor(b.g[0]) || '#fff') + ',' + (safeColor(b.g[1]) || '#fff') + ')';
+          if (b.t === 's') return safeColor(b.c) || '#fff';
+          if (b.t === 'g') return 'linear-gradient(' + Math.round(num(b.a, 90)) + 'deg,' + (safeColor(b.c1) || '#fff') + ',' + (safeColor(b.c2) || '#fff') + ')';
+          return '#ffffff';
+        }
+        function decoSvg(deck, lay, hasCustomBg) {
+          var th = theme(deck), T = th.T, V = th.v, a = V.a, big = lay === 'title' || lay === 'section', h = '';
+          switch (T.deco) {
+            case 'band':
+              if (big) h = '<rect x="0" y="420" width="960" height="120" fill="' + a[0] + '"/><rect x="0" y="412" width="960" height="5" fill="' + a[1] + '"/>';
+              else h = '<rect x="0" y="0" width="26" height="540" fill="' + a[0] + '"/><rect x="30" y="0" width="4" height="540" fill="' + a[1] + '"/>';
+              break;
+            case 'stripe':
+              if (big) h = '<path d="M620 0H960V540H420Z" fill="' + a[0] + '" opacity="0.16"/><path d="M760 0H960V540H620Z" fill="' + a[0] + '" opacity="0.22"/><rect x="100" y="288" width="160" height="5" fill="' + a[0] + '"/>';
+              else h = '<rect x="66" y="128" width="120" height="5" fill="' + a[0] + '"/><path d="M880 0H960V80Z" fill="' + a[1] + '" opacity="0.5"/>';
+              break;
+            case 'wave':
+              h = '<path d="M0 ' + (big ? 430 : 486) + 'C220 ' + (big ? 380 : 456) + ' 420 ' + (big ? 490 : 520) + ' 640 ' + (big ? 450 : 490) + 'S900 ' + (big ? 410 : 470) + ' 960 ' + (big ? 430 : 480) + 'V540H0Z" fill="' + a[0] + '" opacity="0.85"/>' +
+                '<path d="M0 ' + (big ? 470 : 506) + 'C260 ' + (big ? 440 : 490) + ' 520 ' + (big ? 520 : 530) + ' 960 ' + (big ? 470 : 500) + 'V540H0Z" fill="' + a[1] + '" opacity="0.7"/>';
+              break;
+            case 'corner':
+              h = '<circle cx="930" cy="20" r="' + (big ? 170 : 90) + '" fill="' + a[0] + '" opacity="0.9"/><circle cx="' + (big ? 800 : 862) + '" cy="' + (big ? 70 : 34) + '" r="' + (big ? 70 : 34) + '" fill="' + a[2] + '" opacity="0.85"/>' +
+                (big ? '<circle cx="40" cy="520" r="90" fill="' + a[1] + '" opacity="0.25"/>' : '<rect x="66" y="128" width="828" height="2" fill="' + a[0] + '" opacity="0.5"/>');
+              break;
+            case 'bar':
+              if (lay === 'title') h = '<rect x="0" y="130" width="960" height="160" fill="' + a[0] + '"/><rect x="0" y="290" width="960" height="6" fill="' + a[1] + '"/>';
+              else if (lay === 'section') h = '<rect x="0" y="160" width="960" height="146" fill="' + a[0] + '"/><rect x="0" y="306" width="960" height="6" fill="' + a[1] + '"/>';
+              else if (lay === 'blank' || lay === 'master-blank') h = '<rect x="0" y="0" width="960" height="14" fill="' + a[0] + '"/>';
+              else h = '<rect x="0" y="0" width="960" height="128" fill="' + a[0] + '"/><rect x="0" y="128" width="960" height="5" fill="' + a[1] + '"/>';
+              break;
+            case 'diag':
+              h = '<path d="M0 540L0 ' + (big ? 360 : 470) + 'L' + (big ? 380 : 260) + ' 540Z" fill="' + a[0] + '"/><path d="M960 0V' + (big ? 200 : 90) + 'L' + (big ? 720 : 840) + ' 0Z" fill="' + a[1] + '" opacity="0.85"/>' +
+                '<path d="M0 540L0 ' + (big ? 430 : 500) + 'L' + (big ? 200 : 140) + ' 540Z" fill="' + a[2] + '"/>';
+              break;
+          }
+          return h ? '<svg class="deco" viewBox="0 0 960 540" preserveAspectRatio="none" aria-hidden="true">' + h + '</svg>' : '';
+        }
+        function runHtml(r, mode) {
+          var st = '', t = esc(r.t).replace(/\n/g, '<br>');
+          if (r.b === 1) st += 'font-weight:bold;'; else if (r.b === 0) st += 'font-weight:normal;';
+          if (r.i === 1) st += 'font-style:italic;'; else if (r.i === 0) st += 'font-style:normal;';
+          if (r.u === 1) st += 'text-decoration:underline;';
+          if (fontKey(r.f)) st += 'font-family:' + esc(fontCss(r.f)) + ';';
+          if (num(r.s) > 0) st += 'font-size:' + num(r.s) + 'px;';
+          if (safeColor(r.c)) st += 'color:' + r.c + ';';
+          var inner = st ? '<span style="' + st + '">' + t + '</span>' : t, h = safeHref(r.h);
+          if (h) {
+            if (mode === 'show') {
+              if (h.charAt(0) === '#') return '<a class="lnk" href="#" data-act="' + esc(h.slice(1)) + '">' + inner + '</a>';
+              return '<a class="lnk" href="' + esc(h) + '" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">' + inner + '</a>';
+            }
+            if (mode === 'edit') return '<a class="lnk" href="' + esc(h) + '">' + inner + '</a>';
+            return '<span class="lnk" data-h="' + esc(h) + '">' + inner + '</span>';
+          }
+          return inner;
+        }
+        function paraStyle(base, p, accent) {
+          var l = clamp(num(p.l), 0, 4), bu = p.bu === 1 || (p.bu !== 0 && base.bu === 1);
+          var size = paraSize(base, p), ind = l * 36 + (bu ? 0.9 * size : 0);
+          var al = { l: 'left', c: 'center', r: 'right', j: 'justify' }[p.al || base.al] || 'left';
+          return { bu: bu, css: 'font-size:' + size + 'px;text-align:' + al + ';padding-left:' + Math.round(ind) + 'px;--bl:' + (l * 36) + 'px;--bc:' + accent + ';' + (base.sizes ? 'margin-top:' + Math.round(size * 0.35) + 'px;' : '') };
+        }
+        function textHtml(deck, slide, o, mode, opts) {
+          var base = baseStyle(deck, slide, o), acc = theme(deck).v.a[0], i, h = '', paras = o.paras || [];
+          var va = o.va || base.va, empty = !/\S/.test(objText(o));
+          var css = 'font-family:' + esc(fontCss(base.f)) + ';font-size:' + base.s + 'px;color:' + base.c + ';' + (base.b ? 'font-weight:bold;' : '') + (base.i ? 'font-style:italic;' : '') +
+            'justify-content:' + (va === 'b' ? 'flex-end' : va === 'm' ? 'center' : 'flex-start') + ';';
+          if (empty && opts.prompts && o.t === 'ph' && mode !== 'edit') {
+            var ps = paraStyle(base, paras[0] || {}, acc);
+            return '<div class="tx prompt" style="' + css + '"><div class="p"' + (ps.bu ? ' data-bu="1"' : '') + ' style="' + ps.css + '">' + esc(PROMPT[o.ph] || 'Click to add text') + '</div></div>';
+          }
+          for (i = 0; i < paras.length; i++) {
+            var p = paras[i], st = paraStyle(base, p, acc), inner = '', j;
+            for (j = 0; j < (p.r || []).length; j++) inner += runHtml(p.r[j], mode);
+            h += '<div class="p" data-l="' + clamp(num(p.l), 0, 4) + '" data-bu="' + (st.bu ? 1 : 0) + '"' + (p.bu === 1 || p.bu === 0 ? ' data-bux="' + p.bu + '"' : '') + (p.al ? ' data-al="' + esc(p.al) + '"' : '') + ' style="' + st.css + '">' + (inner || '<br>') + '</div>';
+          }
+          return '<div class="tx"' + (mode === 'edit' ? ' contenteditable="true" spellcheck="true"' : '') + ' style="' + css + '">' + h + '</div>';
+        }
+        function iconSvg(ic, color, extra) {
+          var d = (ICONS[ic] || ICONS.briefcase)[1];
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"' + (extra || '') + '><path d="' + d + '"/></svg>';
+        }
+        function objHtml(deck, slide, o, opts, z) {
+          var th = theme(deck), V = th.v, mode = opts.mode || 'view', x = num(o.x), y = num(o.y), w = num(o.w, 10), hh = num(o.h, 10), inner = '', cls = 'ob ob-' + o.t;
+          var auto = o.t === 'text';
+          if (o.t === 'shape') {
+            var fill = fillOf(deck, o), line = lineOf(deck, o), lw = num(o.lw, o.sh === 'line' ? 3 : 1.5), ab = /^ab-/.test(o.sh);
+            var sw = Math.max(w, 1), sh2 = Math.max(hh, 1);
+            if (o.sh === 'line') {
+              var x1 = 0, y1 = 0, x2 = sw, y2 = sh2;
+              if (o.flip === 'h' || o.flip === 'hv') { x1 = sw; x2 = 0; }
+              if (o.flip === 'v' || o.flip === 'hv') { y1 = sh2; y2 = 0; }
+              var lc = line && line !== 'none' ? line : (safeColor(o.fill) || V.a[0]);
+              inner = '<svg class="shp" viewBox="0 0 ' + sw + ' ' + sh2 + '" preserveAspectRatio="none" style="overflow:visible"><line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + lc + '" stroke-width="' + lw + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><div class="lhit"></div>';
+            } else {
+              var stroke = line === 'none' ? 'none' : (line || (fill === 'none' ? V.a[0] : 'rgba(0,0,0,0.18)'));
+              inner = '<svg class="shp" viewBox="0 0 ' + sw + ' ' + sh2 + '" preserveAspectRatio="none"><path d="' + shapePath(o.sh, sw, sh2) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + lw + '" vector-effect="non-scaling-stroke"/>' +
+                (ab ? '<path d="' + abGlyph(o.sh, sw, sh2) + '" fill="#ffffff" opacity="0.95"/>' : '') + '</svg>';
+              if (!ab) inner += textHtml(deck, slide, o, mode === 'edit' && opts.editId === o.id ? 'edit' : mode === 'edit' ? 'view' : mode, opts);
+            }
+          } else if (o.t === 'icon') {
+            inner = iconSvg(o.ic, safeColor(o.fill) || V.a[0], ' class="shp"');
+          } else {
+            if (o.fill && o.fill !== 'none' && safeColor(o.fill)) inner += '<div class="obfill" style="background:' + o.fill + '"></div>';
+            if (o.line && o.line !== 'none' && safeColor(o.line)) inner += '<div class="obline" style="border:' + num(o.lw, 1.5) + 'px solid ' + o.line + '"></div>';
+            inner += textHtml(deck, slide, o, mode === 'edit' && opts.editId === o.id ? 'edit' : mode === 'edit' ? 'view' : mode, opts);
+          }
+          var tag = 'div', extra = '';
+          if (mode === 'show' && o.link) {
+            var L = o.link;
+            if (L.a === 'url' && safeHref(L.url)) { tag = 'a'; extra = ' href="' + esc(L.url) + '" target="_blank" rel="noopener noreferrer" title="Opens in a new tab"'; cls += ' act'; }
+            else if (L.a !== 'none') { extra = ' data-act="' + esc(L.a === 'slide' ? 'sl:' + num(L.id) : L.a) + '"'; cls += ' act'; }
+          }
+          if (o.t === 'ph' && opts.prompts && !/\S/.test(objText(o))) cls += ' empty';
+          var style = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;' + (auto ? 'min-height:' + Math.min(hh, 40) + 'px;' : 'height:' + hh + 'px;') + 'z-index:' + z + ';';
+          return '<' + tag + ' class="' + cls + (auto ? ' auto' : '') + '" data-o="' + esc(String(o.id)) + '"' + (opts.master ? ' data-m="1"' : '') + extra + ' style="' + style + '">' + inner + '</' + tag + '>';
+        }
+        function footerHtml(deck, slide, idx, opts) {
+          var hf = deck.hf || {}, V = theme(deck).v, h = '';
+          if (opts.masterView) {
+            return '<div class="ftr" style="left:66px;width:220px;text-align:left;color:' + V.x + '">' + esc(hf.dt || 'Date') + '</div><div class="ftr" style="left:330px;width:300px;text-align:center;color:' + V.x + '">' + esc(hf.ft || 'Footer') + '</div><div class="ftr" style="left:674px;width:220px;text-align:right;color:' + V.x + '">&lt;#&gt;</div>';
+          }
+          if (!slide || slide.master || (hf.nt && slide.lay === 'title')) return '';
+          var col = theme(deck).T.deco === 'band' && slide.lay !== 'title' && slide.lay !== 'section' ? V.x : V.x;
+          if (hf.date && hf.dt) h += '<div class="ftr" style="left:66px;width:220px;text-align:left;color:' + col + '">' + esc(hf.dt) + '</div>';
+          if (hf.foot && hf.ft) h += '<div class="ftr" style="left:330px;width:300px;text-align:center;color:' + col + '">' + esc(hf.ft) + '</div>';
+          if (hf.num) h += '<div class="ftr" style="left:674px;width:220px;text-align:right;color:' + col + '">' + (idx + 1) + '</div>';
+          return h;
+        }
+        // opts: { mode: 'view'|'edit'|'show', prompts, editId, badges, idx, masterView: 'M'|layoutId }
+        function renderSlide(deck, slide, opts) {
+          opts = opts || {};
+          var th = theme(deck), i, h = '', lay = slide ? slide.lay : 'content';
+          var masterView = opts.masterView, bg = slide && slide.bg ? bgCss(slide.bg) : bgCss(th.v.bg);
+          if (masterView) lay = masterView === 'M' ? 'content' : masterView;
+          h += '<div class="sl" style="background:' + bg + '">';
+          h += decoSvg(deck, lay, !!(slide && slide.bg));
+          var mo = deck.master.objs || [], mopts = { mode: masterView === 'M' ? (opts.mode === 'edit' ? 'edit' : 'view') : (opts.mode === 'show' ? 'show' : 'view'), editId: opts.editId, master: true, prompts: false };
+          for (i = 0; i < mo.length; i++) h += objHtml(deck, { lay: lay, master: true }, mo[i], mopts, 1 + i);
+          if (masterView) h += masterPhHtml(deck, masterView);
+          else if (slide) {
+            for (i = 0; i < slide.objs.length; i++) h += objHtml(deck, slide, slide.objs[i], opts, 100 + i);
+            if (opts.badges && slide.anims && slide.anims.length) h += badgesHtml(slide);
+          }
+          h += footerHtml(deck, slide, opts.idx || 0, { masterView: masterView });
+          h += '</div>';
+          return h;
+        }
+        function masterPhHtml(deck, lay) {
+          var th = theme(deck), V = th.v, i, h = '', L = lay === 'M' ? LAYOUTS.content.ph : (LAYOUTS[lay] || LAYOUTS.content).ph, fake = { lay: lay === 'M' ? 'content' : lay };
+          for (i = 0; i < L.length; i++) {
+            var kind = L[i][0], o = { id: kind === 'title' ? 'mt' : 'mb' + i, t: 'ph', ph: kind, x: L[i][1], y: L[i][2], w: L[i][3], h: L[i][4] }, paras;
+            if (kind === 'title') paras = [{ r: [{ t: 'Click to edit Master title style' }] }];
+            else if (kind === 'sub') paras = [{ r: [{ t: 'Click to edit Master subtitle style' }] }];
+            else paras = [{ r: [{ t: 'Click to edit Master text styles' }] }, { l: 1, r: [{ t: 'Second level' }] }, { l: 2, r: [{ t: 'Third level' }] }, { l: 3, r: [{ t: 'Fourth level' }] }, { l: 4, r: [{ t: 'Fifth level' }] }];
+            o.paras = paras;
+            var inner = textHtml(deck, fake, o, 'view', {});
+            h += '<div class="ob ob-ph mph" data-mp="' + (kind === 'title' ? 'title' : 'body') + '" style="left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px;z-index:' + (200 + i) + '">' + inner + '</div>';
+          }
+          return h;
+        }
+        function animSeq(slide) {
+          // click-step number for each animation (0 = starts automatically)
+          var out = [], n = 0, i;
+          for (i = 0; i < (slide.anims || []).length; i++) { var a = slide.anims[i]; if (a.st === 'click') n++; out.push(a.st === 'click' ? n : (i === 0 ? 0 : n)); }
+          return out;
+        }
+        function badgesHtml(slide) {
+          var seq = animSeq(slide), seen = {}, h = '', i;
+          for (i = 0; i < slide.anims.length; i++) {
+            var a = slide.anims[i], o = getObj(slide, a.o); if (!o) continue;
+            var key = a.o + ':' + seq[i]; if (seen[key]) continue; seen[key] = 1;
+            var cnt = 0, j; for (j = 0; j < i; j++) if (slide.anims[j].o === a.o) cnt++;
+            h += '<div class="abadge" data-anim="' + a.id + '" style="left:' + (num(o.x) - 26) + 'px;top:' + (num(o.y) + cnt * 24) + 'px">' + seq[i] + '</div>';
+          }
+          return h;
+        }
+
+        // ---------- object naming (captions, panes) ----------
+        function objLabel(o) {
+          if (!o) return 'object';
+          if (o.t === 'ph') return { title: 'Title', sub: 'Subtitle', body: 'Content', body2: 'Content' }[o.ph] || 'Placeholder';
+          if (o.t === 'text') return 'Text box';
+          if (o.t === 'icon') return 'Icon (' + (ICONS[o.ic] ? ICONS[o.ic][0] : 'icon') + ')';
+          if (o.t === 'shape') return SHAPES[o.sh] || 'Shape';
+          return 'object';
+        }
+        function objName(o) {
+          var t = objText(o).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+          return objLabel(o) + (t ? ': ' + (t.length > 26 ? t.slice(0, 25) + '…' : t) : '');
+        }
+
+        // ---------- captions for the replay ----------
+        function snippet(s, n) { s = String(s || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); n = n || 46; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+        function sname(deck, id) { if (id === 'M') return 'slide master'; var i = slideIndex(deck, id); return i >= 0 ? 'slide ' + (i + 1) : 'a slide'; }
+        function linkName(deck, l) {
+          if (!l) return 'none';
+          var m = { next: 'Next Slide', prev: 'Previous Slide', first: 'First Slide', last: 'Last Slide', 'return': 'Last Slide Viewed', none: 'None' };
+          if (l.a === 'url') return snippet(l.url, 40);
+          if (l.a === 'slide') { var i = slideIndex(deck, l.id); return i >= 0 ? 'Slide ' + (i + 1) : 'a slide'; }
+          return m[l.a] || l.a;
+        }
+        function fmtName(f) {
+          if (!f) return 'Formatted';
+          if (has(f, 'b')) return f.b ? 'Bold' : 'Bold off';
+          if (has(f, 'i')) return f.i ? 'Italic' : 'Italic off';
+          if (has(f, 'u')) return f.u ? 'Underline' : 'Underline off';
+          if (has(f, 's')) return f.s === '+' ? 'Increase Font Size' : f.s === '-' ? 'Decrease Font Size' : 'Font size ' + num(f.s) + ' pt';
+          if (has(f, 'f')) return 'Font ' + f.f;
+          if (has(f, 'c')) return 'Font color';
+          if (has(f, 'al')) return 'Align ' + ({ l: 'left', c: 'center', r: 'right', j: 'justify' }[f.al] || '');
+          if (has(f, 'bu')) return f.bu ? 'Bullets on' : 'Bullets off';
+          if (has(f, 'l')) return f.l === '+' ? 'Increase List Level' : 'Decrease List Level';
+          if (f.clear) return 'Clear All Formatting';
+          if (has(f, 'va')) return 'Align Text ' + ({ t: 'top', m: 'middle', b: 'bottom' }[f.va] || '');
+          return 'Formatted';
+        }
+        function describe(op, deck) {
+          var s = op.s !== undefined ? getSlide(deck, op.s) : null, sn = op.s !== undefined ? sname(deck, op.s) : '', o, i;
+          var M = op.s === 'M';
+          switch (op.k) {
+            case 'addSl': return 'New slide ' + (clamp(num(op.at), 0, deck.slides.length) + 1) + ' (' + (LAYOUTS[layoutOf(op.lay)].name) + ')';
+            case 'dupSl': return 'Duplicated ' + sn;
+            case 'delSl': return 'Deleted ' + (op.ids && op.ids.length > 1 ? op.ids.length + ' slides' : sname(deck, op.ids && op.ids[0]));
+            case 'movSl': return 'Moved ' + sn + ' to position ' + (num(op.to) + 1);
+            case 'lay': return 'Changed ' + sn + ' layout to ' + LAYOUTS[layoutOf(op.lay)].name;
+            case 'hide': return (op.v ? 'Hid ' : 'Unhid ') + sn;
+            case 'notes': return 'Speaker notes on ' + sn + (op.v ? ': “' + snippet(op.v, 36) + '”' : ' cleared');
+            case 'add':
+              var objs = op.objs || [], what = objs.length === 1 ? objLabel(objs[0]) : objs.length + ' objects';
+              if (op.xp) return 'Pasted ' + num(op.xp) + ' characters from outside as a text box on ' + sn;
+              if (op.w === 'paste') return 'Pasted ' + what + (M ? ' on the slide master' : ' on ' + sn);
+              if (op.w === 'dup') return 'Duplicated ' + what + (M ? ' on the slide master' : ' on ' + sn);
+              return M ? 'Edited slide master: added ' + what : 'Inserted ' + what + ' on ' + sn;
+            case 'del':
+              o = op.ids && op.ids.length === 1 ? getObj(s, op.ids[0]) : null;
+              return (M ? 'Edited slide master: deleted ' : 'Deleted ') + (o ? objLabel(o) : (op.ids ? op.ids.length : 0) + ' objects') + (M ? '' : ' on ' + sn);
+            case 'set':
+              o = op.ch && op.ch.length ? getObj(s, op.ch[0].o) : null;
+              var lab = o ? objLabel(o) : 'object', p = op.ch && op.ch[0] ? op.ch[0].p || {} : {};
+              var verb = has(p, 'fill') ? (o && o.t === 'icon' ? 'Changed icon color of ' : 'Changed fill of ') : has(p, 'line') ? 'Changed outline of ' : has(p, 'w') || has(p, 'h') ? 'Resized ' : 'Moved ';
+              if (op.w === 'nudge') verb = 'Nudged ';
+              return (M ? 'Edited slide master: ' + verb.toLowerCase() : verb) + (op.ch && op.ch.length > 1 ? op.ch.length + ' objects' : lab) + (M ? '' : ' on ' + sn);
+            case 'fmt':
+              o = op.ids && op.ids.length ? getObj(s, op.ids[0]) : null;
+              return fmtName(op.f) + ': ' + (o ? objLabel(o).toLowerCase() : 'text') + ' on ' + sn;
+            case 'tx':
+              o = getObj(s, op.o);
+              if (op.xp) return 'Pasted ' + num(op.xp) + ' characters from outside into ' + (o ? objLabel(o).toLowerCase() : 'text') + ' on ' + sn;
+              var t = ''; for (i = 0; i < (op.p || []).length; i++) t += paraText(op.p[i]) + ' ';
+              if (op.w === 'link' || op.w === 'unlink') {
+                var hh = ''; for (i = 0; i < (op.p || []).length; i++) (op.p[i].r || []).forEach(function (r) { if (r.h && !hh) hh = r.h; });
+                return op.w === 'unlink' || !hh ? 'Removed a hyperlink on ' + sn : 'Hyperlink on ' + sn + ' text: ' + (hh.charAt(0) === '#' ? linkName(deck, hh === '#next' || hh === '#prev' || hh === '#first' || hh === '#last' || hh === '#return' ? { a: hh.slice(1) } : { a: 'slide', id: +hh.slice(4) }) : snippet(hh, 40));
+              }
+              if (op.w === 'fmt') return 'Formatted text in ' + (o ? objLabel(o).toLowerCase() : 'text') + ' on ' + sn;
+              return 'Typed on ' + sn + (t.replace(/\s/g, '') ? ': “' + snippet(t, 44) + '”' : ' (deleted text)');
+            case 'z': return { f: 'Bring Forward', b: 'Send Backward', F: 'Bring to Front', B: 'Send to Back' }[op.d] + ' on ' + sn;
+            case 'grp': return 'Grouped ' + (op.ids || []).length + ' objects on ' + sn;
+            case 'ugrp': return 'Ungrouped objects on ' + sn;
+            case 'link':
+              o = getObj(s, op.o);
+              var l = cleanLink(op.l);
+              if (!l || l.a === 'none') return 'Removed link from ' + (o ? objLabel(o) : 'object') + ' on ' + sn;
+              return (o && o.t === 'shape' && /^ab-/.test(o.sh) ? 'Action Settings' : 'Link') + ' on ' + sn + ' ' + (o ? objLabel(o).replace('Action Button: ', '').toLowerCase() : 'object') + ': ' + linkName(deck, l);
+            case 'theme': return 'Applied ' + (THEMES[op.th] ? THEMES[op.th].name : 'a') + ' theme' + (num(op.v) ? ' (variant ' + (num(op.v) + 1) + ')' : '');
+            case 'bg': var b = cleanBg(op.bg); return 'Format Background: ' + (!b ? 'reset' : b.t === 'g' ? 'gradient fill' : 'solid fill') + (op.all ? ' on all slides' : ' on ' + sname(deck, op.ids && op.ids[0]));
+            case 'tr':
+              var tr = cleanTr(op.tr), all = op.ids && op.ids.length === deck.slides.length && deck.slides.length > 1;
+              var where = all ? 'all slides' : op.ids && op.ids.length > 1 ? op.ids.length + ' slides' : sname(deck, op.ids && op.ids[0]);
+              if (!tr) return 'Removed the transition from ' + where;
+              return 'Applied ' + TRANS_NAMES[tr.ty] + ' transition' + (tr.dir && DIR_NAMES[tr.dir] && tr.ty !== 'fade' ? ' (' + DIR_NAMES[tr.dir] + ')' : '') + ' to ' + where + (op.w === 'du' ? ', duration ' + tr.du + ' s' : '');
+            case 'anA':
+              var a = cleanAnim(op.a) || {}; o = getObj(s, a.o);
+              return 'Added ' + (ANIMS[a.ef] ? ANIMS[a.ef][1] : '') + ' ' + (ANIMS[a.ef] && ANIMS[a.ef][0] === 'exit' ? 'exit ' : ANIMS[a.ef] && ANIMS[a.ef][0] === 'emph' ? 'emphasis ' : '') + 'animation to ' + sn + ' ' + (o ? objLabel(o).toLowerCase() : 'object');
+            case 'anS':
+              var pp = op.p || {}, d = [];
+              if (pp.ef) d.push(ANIMS[pp.ef] ? ANIMS[pp.ef][1] : pp.ef);
+              if (pp.st) d.push('Start ' + STARTS[pp.st]);
+              if (has(pp, 'du')) d.push('Duration ' + num(pp.du) + ' s');
+              if (has(pp, 'dl')) d.push('Delay ' + num(pp.dl) + ' s');
+              if (pp.dir) d.push(DIR_NAMES[pp.dir] || pp.dir);
+              return 'Changed animation on ' + sn + ': ' + d.join(', ');
+            case 'anD': return 'Removed animation on ' + sn;
+            case 'anM': return 'Reordered animation on ' + sn + (op.d > 0 ? ' (Move Later)' : ' (Move Earlier)');
+            case 'mst':
+              var parts = [];
+              ['title', 'body'].forEach(function (k) {
+                var q = op.p && op.p[k]; if (!q) return;
+                if (q.f) parts.push(k + ' font ' + q.f); if (q.c) parts.push(k + ' color'); if (q.s) parts.push(k + ' size ' + q.s + ' pt');
+                if (has(q, 'b')) parts.push(k + (q.b ? ' bold' : ' not bold')); if (has(q, 'i')) parts.push(k + (q.i ? ' italic' : ' not italic'));
+              });
+              return 'Edited slide master: ' + (parts.join(', ') || 'text styles');
+            case 'hf':
+              var hp = op.p || {}, z = [];
+              if (has(hp, 'num')) z.push('slide numbers ' + (hp.num ? 'on' : 'off'));
+              if (has(hp, 'foot')) z.push('footer ' + (hp.foot ? '“' + snippet(hp.ft, 24) + '”' : 'off'));
+              if (has(hp, 'date')) z.push('date ' + (hp.date ? 'on' : 'off'));
+              return 'Header & Footer: ' + (z.join(', ') || 'updated');
+            case 'ss':
+              return 'Ran slide show ' + (num(op.from) === 0 ? 'from the beginning' : 'from slide ' + (num(op.from) + 1)) + ' (' + num(op.seen) + ' of ' + num(op.n) + ' slides, ' + fmtDur(op.ms) + (op.end ? ', reached the end' : '') + ')';
+            case 'undo': return 'Undo';
+            case 'redo': return 'Redo';
+            case 'load': return 'Opened the presentation again';
+            case 'key': return String(op.what || 'Shortcut');
+            case 'fs': return op.v ? 'Entered full screen' : 'Left full screen';
+          }
+          return String(op.k);
+        }
+        // which slide a step is about (for the replay to follow), evaluated on the deck after the step
+        function opSlide(op, deckAfter) {
+          if (op.s === 'M' || op.k === 'mst') return 'M';
+          if (op.k === 'addSl') { var i = clamp(num(op.at), 0, deckAfter.slides.length - 1); return deckAfter.slides[i] ? deckAfter.slides[i].id : null; }
+          if (op.k === 'dupSl') { var j = slideIndex(deckAfter, op.s); return j >= 0 && deckAfter.slides[j + 1] ? deckAfter.slides[j + 1].id : null; }
+          if (op.k === 'tr' && op.ids && op.ids.length === 1) return op.ids[0];
+          if (op.k === 'bg' && op.ids && op.ids.length === 1) return op.ids[0];
+          if (op.s !== undefined) return op.s;
+          return null;
+        }
+        function opObjs(op) {
+          if (op.k === 'tx' || op.k === 'link') return [op.o];
+          if (op.k === 'set' && op.ch) return op.ch.map(function (c) { return c.o; });
+          if ((op.k === 'fmt' || op.k === 'z' || op.k === 'grp') && op.ids) return op.ids;
+          if (op.k === 'add' && op.objs) return op.objs.map(function (o) { return o.id; });
+          if (op.k === 'anA' && op.a) return [op.a.o];
+          return [];
+        }
+
+        // ---------- assignment ----------
+        var PATHWAYS = {
+          choice: { name: "Student's choice", ex: ['Any career in Business Management & Administration, Marketing, Finance, Hospitality & Tourism, or Entrepreneurship'] },
+          bma: { name: 'Business Management & Administration', ex: ['Human resources specialist', 'Office or operations manager', 'Project manager', 'Administrative services manager'] },
+          msm: { name: 'Marketing, Sales & Service', ex: ['Marketing specialist', 'Sales representative', 'Social media manager', 'Market research analyst'] },
+          fin: { name: 'Finance', ex: ['Bank teller to branch manager', 'Accountant', 'Financial advisor', 'Loan officer'] },
+          hosp: { name: 'Hospitality & Tourism', ex: ['Hotel front desk to general manager', 'Event planner', 'Restaurant manager', 'Travel agent'] },
+          ent: { name: 'Entrepreneurship', ex: ['Small business owner', 'Franchise owner', 'Startup founder', 'Freelance consultant'] }
+        };
+        function pathwayId(name) {
+          var n = norm(name), k;
+          for (k in PATHWAYS) if (has(PATHWAYS, k) && (k === n || norm(PATHWAYS[k].name) === n)) return k;
+          if (/market/.test(n)) return 'msm'; if (/financ/.test(n)) return 'fin'; if (/hospital|touris/.test(n)) return 'hosp'; if (/entrepren/.test(n)) return 'ent'; if (/management|administ/.test(n)) return 'bma';
+          return 'choice';
+        }
+        var PLAN = [
+          ['Title slide', 'Title Slide layout: the career as the title, your name as the subtitle.'],
+          ['Why I chose it', 'Two or three reasons this career interests you.'],
+          ['Entry-level position', 'Job title, education or training needed, and the salary ($).'],
+          ['Mid-level position', 'Job title, education or experience needed, and the salary ($).'],
+          ['Upper-level position', 'Job title (senior, manager, director...), education, and the salary ($).'],
+          ['Skills needed', 'The skills and qualities that help you succeed.'],
+          ['Sources', 'Where your facts came from, with at least one hyperlink.'],
+          ['Questions?', 'A closing slide that thanks your audience and invites questions.']
+        ];
+
+        // ---------- grading ----------
+        var RX = {
+          entry: /\b(entry|beginning|beginner|starting|junior|trainee|apprentice)\b/,
+          mid: /\b(mid|middle|midlevel|experienced|intermediate)\b/,
+          upper: /\b(upper|senior|executive|director|chief|vp|vice president|top|advanced)\b/,
+          upperBody: /\b(upper|senior|executive|director|chief|vp|vice president|top-level|top level|advanced)\b/,
+          salary: /\$\s?\d[\d,]*(\.\d+)?\s*(k\b|thousand|million)?/i,
+          edu: /\b(diploma|ged|certificate|certification|certified|associate'?s?|bachelor'?s?|master'?s?|degree|training|trained|license|licensed|licensure|mba|cpa|cfp|cfa|phd|doctorate|college|university|apprenticeship|high school|on-the-job|courses?)\b/i,
+          sources: /\b(sources?|references?|works cited|bibliography|citations?)\b/i
+        };
+        function slideLevels(s) {
+          var title = norm(titleOf(s)).replace(/-/g, ' '), all = norm(slideText(s)).replace(/-/g, ' '), out = [], k;
+          var rxs = { entry: RX.entry, mid: RX.mid, upper: RX.upper };
+          for (k in rxs) if (rxs[k].test(title)) out.push(k);
+          if (out.length) return out;
+          if (RX.entry.test(all)) out.push('entry');
+          if (RX.mid.test(all)) out.push('mid');
+          if (RX.upperBody.test(all)) out.push('upper');
+          return out;
+        }
+        function isSources(s) { return RX.sources.test(titleOf(s)); }
+        function hasWebLink(o) {
+          if (o.link && o.link.a === 'url' && /^https?:/i.test(o.link.url || '')) return true;
+          var f = false; eachRun(o, function (r) { if (/^https?:/i.test(safeHref(r.h))) f = true; }); return f;
+        }
+        function workingAction(deck, o) {
+          var l = o.link; if (!l) return false;
+          if (/^(next|prev|first|last|return)$/.test(l.a)) return true;
+          if (l.a === 'slide') return slideIndex(deck, l.id) >= 0;
+          return false;
+        }
+        function evidenceFrom(log, prior) {
+          var ev = { shows: (prior && Array.isArray(prior.shows)) ? prior.shows.slice() : [] }, i;
+          for (i = 0; i < (log || []).length; i++) { var op = log[i]; if (op && op.k === 'ss') ev.shows.push({ from: num(op.from), end: !!op.end, n: num(op.n), seen: num(op.seen) }); }
+          return ev;
+        }
+        function grade(deck, ev, settings) {
+          settings = settings || {};
+          var minSlides = Math.max(1, Math.min(30, Math.floor(num(settings.minSlides, 7)) || 7));
+          var S = deck.slides, checks = [], i, j;
+          function add(id, label, std, pts, pass, hint) { checks.push({ id: id, label: label, std: std, pts: pts, pass: !!pass, hint: pass ? '' : hint }); }
+          // 1 slide count
+          add('count', 'At least ' + minSlides + ' slides', '2.4.5', 2, S.length >= minSlides, 'You have ' + S.length + ' slide' + (S.length === 1 ? '' : 's') + '. Add more with New Slide (Ctrl+M).');
+          // 2 title slide
+          var s0 = S[0], t0 = '', sub0 = '';
+          if (s0) for (j = 0; j < s0.objs.length; j++) { var o0 = s0.objs[j]; if (o0.t === 'ph' && o0.ph === 'title') t0 = objText(o0); if (o0.t === 'ph' && (o0.ph === 'sub' || o0.ph === 'body')) sub0 += objText(o0); }
+          var titleOk = s0 && s0.lay === 'title' && /\S/.test(t0) && /\S/.test(sub0);
+          add('title', 'Title slide with the career and your name', '2.4.5', 1, titleOk,
+            !s0 || s0.lay !== 'title' ? 'Make slide 1 use the Title Slide layout (Home > Layout).' : !/\S/.test(t0) ? 'Type the career name as the title on slide 1.' : 'Type your name in the subtitle on slide 1.');
+          // 3-5 career levels
+          var lv = { entry: { any: false, sal: false, edu: false, ok: false }, mid: { any: false, sal: false, edu: false, ok: false }, upper: { any: false, sal: false, edu: false, ok: false } };
+          for (i = 0; i < S.length; i++) {
+            var L = slideLevels(S[i]), txt = slideText(S[i]), sal = RX.salary.test(txt), edu = RX.edu.test(txt);
+            for (j = 0; j < L.length; j++) { var e = lv[L[j]]; e.any = true; if (sal) e.sal = true; if (edu) e.edu = true; if (sal && edu) e.ok = true; }
+          }
+          var LN = { entry: ['Entry-level', 'entry-level (or beginning)'], mid: ['Mid-level', 'mid-level (or experienced)'], upper: ['Upper-level', 'upper-level (senior, director or executive)'] };
+          ['entry', 'mid', 'upper'].forEach(function (k) {
+            var e = lv[k];
+            add(k, LN[k][0] + ' position: education and salary', '4.6.1', 2, e.ok,
+              !e.any ? 'Add a slide about the ' + LN[k][1] + ' position and say so in its title.' :
+              !e.sal && !e.edu ? 'On the ' + LN[k][0].toLowerCase() + ' slide, give the education needed and the salary (with a $ amount).' :
+              !e.sal ? 'Add the salary as a dollar amount (for example $38,000 a year) on the ' + LN[k][0].toLowerCase() + ' slide.' :
+              'Name the education or training needed (diploma, certificate, degree, license...) on the ' + LN[k][0].toLowerCase() + ' slide.');
+          });
+          // 6 sources
+          var src = null; for (i = 0; i < S.length; i++) if (isSources(S[i])) { src = S[i]; break; }
+          add('sources', 'A Sources slide', '3.1.3', 1, !!(src && wordCount(slideText(src)) >= 3), src ? 'List your sources on the Sources slide.' : 'Add a slide titled "Sources" that lists where your facts came from.');
+          // 7 theme
+          add('theme', 'A design theme is applied', '2.4.1', 1, deck.theme !== 'plain' && has(THEMES, deck.theme), 'Pick a theme on the Design tab.');
+          // 8-9 readable
+          var small = [], wordy = [];
+          for (i = 0; i < S.length; i++) {
+            var min = isSources(S[i]) ? 14 : 18, sz = [];
+            for (j = 0; j < S[i].objs.length; j++) sz = sz.concat(effSizes(deck, S[i], S[i].objs[j]));
+            for (j = 0; j < sz.length; j++) if (sz[j] < min) { small.push(i + 1); break; }
+            if (!isSources(S[i]) && wordCount(slideText(S[i])) > 50) wordy.push(i + 1);
+          }
+          var tw = deckStats(deck).words, enough = tw >= 40;
+          add('size', 'Text is 18 pt or larger', '2.4.1', 1, enough && !small.length, !enough ? 'Add your slide content first (this is checked once your slides have text).' : 'Make the text bigger on slide ' + small.join(', ') + ' (18 pt or more; 14 pt is fine for the sources list).');
+          add('words', 'No slide has more than 50 words', '2.4.1', 1, enough && !wordy.length, !enough ? 'Add your slide content first (this is checked once your slides have text).' : 'Cut words on slide ' + wordy.join(', ') + '. Put the extra details in the speaker notes.');
+          // 10 master
+          var m = deck.master || {}, mEdited = (m.objs && m.objs.length > 0) || keys(m.title || {}).length > 0 || keys(m.body || {}).length > 0;
+          add('master', 'Slide master customized', '2.4.4', 2, mEdited, 'Open View > Slide Master, then add a footer bar, logo shape or icon, or change the master title font or color. Close Master View when done.');
+          // 11 transitions
+          var noTr = []; for (i = 0; i < S.length; i++) if (!S[i].tr && !S[i].hidden) noTr.push(i + 1);
+          add('trans', 'Transition on every slide', '2.4.3', 2, S.length > 0 && !noTr.length, 'Slide ' + noTr.join(', ') + (noTr.length > 1 ? ' have' : ' has') + ' no transition. Pick one on the Transitions tab, then Apply To All.');
+          // 12 animations
+          var nA = 0; for (i = 0; i < S.length; i++) nA += (S[i].anims || []).length;
+          add('anims', 'At least two animations', '2.4.3', 2, nA >= 2, 'You have ' + nA + ' animation' + (nA === 1 ? '' : 's') + '. Select text or a picture, then pick an effect on the Animations tab.');
+          // 13 hyperlink
+          var web = false, act = false, all = S.concat([{ objs: m.objs || [] }]);
+          for (i = 0; i < all.length; i++) for (j = 0; j < all[i].objs.length; j++) { if (hasWebLink(all[i].objs[j])) web = true; if (workingAction(deck, all[i].objs[j])) act = true; }
+          add('link', 'A hyperlink to a web source', '2.4.2', 1, web, 'Select a web address on your Sources slide and press Ctrl+K (Insert > Link). Use the full address, like https://www.bls.gov/ooh/.');
+          add('action', 'An action button that moves to another slide', '2.4.2', 2, act, 'Insert > Shapes > Action Buttons (for example Forward/Next or Home), then choose where it goes in Action Settings.');
+          // 15 notes
+          var withNotes = 0; for (i = 0; i < S.length; i++) if (wordCount(S[i].notes) >= 3) withNotes++;
+          var needN = Math.ceil(S.length / 2);
+          add('notes', 'Speaker notes on at least half the slides', '2.4.5', 2, S.length > 0 && withNotes >= needN, 'Notes on ' + withNotes + ' of ' + S.length + ' slides; you need ' + needN + '. Type what you will say in the Notes pane under the slide.');
+          // 16 presented
+          var shows = (ev && ev.shows) || [], need = Math.min(minSlides, S.length), ran = false;
+          for (i = 0; i < shows.length; i++) if (num(shows[i].from) === 0 && shows[i].end && num(shows[i].n) >= need) ran = true;
+          add('show', 'Rehearsed: ran the slide show from beginning to end', '2.4.5', 1, ran, 'When your slides are done, press F5 (Slide Show > From Beginning) and click through to the last slide.');
+          var earned = 0, total = 0;
+          for (i = 0; i < checks.length; i++) { total += checks[i].pts; if (checks[i].pass) earned += checks[i].pts; }
+          return { checks: checks, earned: earned, total: total };
+        }
+
+        // ---------- statistics ----------
+        function stats(log, prior) {
+          var st = { edits: 0, undos: 0, shortcuts: 0, shortcutList: {}, xpastes: 0, xchars: 0, xlist: [], shows: 0 }, i, k;
+          if (prior) {
+            st.edits = num(prior.edits); st.undos = num(prior.undos); st.shortcuts = num(prior.shortcuts); st.xpastes = num(prior.xpastes); st.xchars = num(prior.xchars); st.shows = num(prior.showsN);
+            if (prior.shortcutList) for (k in prior.shortcutList) if (has(prior.shortcutList, k)) st.shortcutList[k] = num(prior.shortcutList[k]);
+            if (Array.isArray(prior.xlist)) st.xlist = prior.xlist.slice();
+          }
+          for (i = 0; i < (log || []).length; i++) {
+            var op = log[i]; if (!op) continue;
+            if (op.ks) { st.shortcuts++; var key = String(op.ks).slice(0, 40); st.shortcutList[key] = (st.shortcutList[key] || 0) + 1; }
+            if (op.k === 'undo') st.undos++;
+            if (op.k === 'ss') st.shows++;
+            if (op.xp) { st.xpastes++; st.xchars += num(op.xp); if (st.xlist.length < 50) st.xlist.push({ n: num(op.xp), t: num(op.t) }); }
+            if (!NONMUT[op.k] && op.k !== 'undo' && op.k !== 'redo') st.edits++;
+          }
+          return st;
+        }
+        function deckStats(deck) {
+          var w = 0, a = 0, t = 0, n = 0, i;
+          for (i = 0; i < deck.slides.length; i++) { var s = deck.slides[i]; w += wordCount(slideText(s)); a += (s.anims || []).length; if (s.tr) t++; if (wordCount(s.notes) >= 3) n++; }
+          return { slides: deck.slides.length, words: w, anims: a, trans: t, notes: n };
+        }
+
+        // ---------- validation of a submitted deck ----------
+        function canon(v) {
+          if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+          if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+          var ks = keys(v).filter(function (k) { return v[k] !== undefined; }).sort();
+          return '{' + ks.map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+        }
+        function validDeck(d) { return d && typeof d === 'object' && Array.isArray(d.slides) && d.slides.length > 0 && d.master && typeof d.master === 'object'; }
+        function sanitizeDeck(d) {
+          // rebuild a deck from untrusted data (review page); unknown values are dropped
+          var out = { v: 1, theme: has(THEMES, d.theme) ? d.theme : 'plain', variant: clamp(Math.floor(num(d.variant)), 0, 3), nid: Math.max(1, Math.floor(num(d.nid, 1))),
+            master: { objs: [], title: {}, body: {} }, hf: { num: false, foot: false, ft: '', date: false, dt: '', nt: true }, slides: [] }, i, j;
+          var m = d.master || {};
+          (Array.isArray(m.objs) ? m.objs : []).forEach(function (o) { var c = cleanObj(o); if (c && c.t !== 'ph') out.master.objs.push(c); });
+          applyOp(out, { k: 'mst', p: { title: m.title || {}, body: m.body || {} } });
+          if (d.hf) applyOp(out, { k: 'hf', p: d.hf });
+          for (i = 0; i < (d.slides || []).length && i < 200; i++) {
+            var s = d.slides[i] || {}, ns = { id: Math.floor(num(s.id, 900000 + i)), lay: layoutOf(s.lay), objs: [], anims: [], notes: String(s.notes == null ? '' : s.notes).slice(0, 20000), tr: cleanTr(s.tr), hidden: !!s.hidden, bg: cleanBg(s.bg) };
+            for (j = 0; j < (s.objs || []).length && j < 500; j++) { var c = cleanObj(s.objs[j]); if (c) ns.objs.push(c); }
+            for (j = 0; j < (s.anims || []).length && j < 200; j++) { var a = cleanAnim(s.anims[j]); if (a) ns.anims.push(a); }
+            out.slides.push(ns);
+          }
+          if (!out.slides.length) addSlide(out, 0, 'title');
+          return out;
+        }
+
+        return {
+          W: W, H: H, esc: esc, clone: clone, has: has, keys: keys, num: num, clamp: clamp, safeColor: safeColor, safeHref: safeHref, fixUrl: fixUrl, norm: norm, fmtDur: fmtDur,
+          FONTS: FONTS, FONT_NAMES: FONT_NAMES, fontCss: fontCss, fontKey: fontKey, fontFromCss: fontFromCss, SIZES: SIZES, growSize: growSize,
+          THEMES: THEMES, THEME_ORDER: THEME_ORDER, theme: theme, bgCss: bgCss,
+          LAYOUTS: LAYOUTS, LAYOUT_ORDER: LAYOUT_ORDER, PROMPT: PROMPT, BODY_SIZES: BODY_SIZES,
+          SHAPES: SHAPES, SHAPE_ORDER: SHAPE_ORDER, AB_ORDER: AB_ORDER, AB_DEFAULT: AB_DEFAULT, ICONS: ICONS, ICON_ORDER: ICON_ORDER, iconSvg: iconSvg, shapePath: shapePath, abGlyph: abGlyph,
+          TRANS: TRANS, TRANS_NAMES: TRANS_NAMES, TRANS_DIRS: TRANS_DIRS, DIR_NAMES: DIR_NAMES, ANIMS: ANIMS, ANIM_ORDER: ANIM_ORDER, ANIM_DIRS: ANIM_DIRS, ANIM_DUR: ANIM_DUR, STARTS: STARTS,
+          newDeck: newDeck, Doc: Doc, applyOp: applyOp, getSlide: getSlide, getObj: getObj, objIndex: objIndex, slideIndex: slideIndex,
+          paraText: paraText, objText: objText, slideText: slideText, wordCount: wordCount, titleOf: titleOf, cleanPara: cleanPara, cleanRun: cleanRun, cleanObj: cleanObj, cleanLink: cleanLink, cleanTr: cleanTr, cleanAnim: cleanAnim,
+          baseStyle: baseStyle, paraStyle: paraStyle, paraSize: paraSize, fillOf: fillOf, renderSlide: renderSlide, textHtml: textHtml, animSeq: animSeq,
+          objLabel: objLabel, objName: objName, describe: describe, opSlide: opSlide, opObjs: opObjs, linkName: linkName, snippet: snippet,
+          PATHWAYS: PATHWAYS, pathwayId: pathwayId, PLAN: PLAN, grade: grade, evidenceFrom: evidenceFrom, stats: stats, deckStats: deckStats, slideLevels: slideLevels,
+          validDeck: validDeck, sanitizeDeck: sanitizeDeck, canon: canon, NONMUT: NONMUT
+        };
+      })();
+      // ===== Career Pitch: full-screen helper and the slide show player (student and teacher views) =====
+      var FS = (function () {
+        'use strict';
+        var d = document;
+        function el() { return d.fullscreenElement || d.webkitFullscreenElement || null; }
+        function enabled() { return !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
+        function request(target, done) {
+          target = target || d.documentElement;
+          var fn = target.requestFullscreen || target.webkitRequestFullscreen, p;
+          if (!fn || !enabled()) { if (done) done(false); return; }
+          try { p = fn.call(target); } catch (e) { if (done) done(false); return; }
+          if (p && p.then) p.then(function () { if (done) done(true); }, function () { if (done) done(false); });
+          else setTimeout(function () { if (done) done(!!el()); }, 120);
+        }
+        function exit() {
+          if (!el()) return;
+          var fn = d.exitFullscreen || d.webkitExitFullscreen;
+          try { var p = fn && fn.call(d); if (p && p.then) p.then(null, function () {}); } catch (e) { /* already out */ }
+        }
+        function onChange(cb) { d.addEventListener('fullscreenchange', cb); d.addEventListener('webkitfullscreenchange', cb); }
+        return { el: el, is: function () { return !!el(); }, enabled: enabled, request: request, exit: exit, onChange: onChange };
+      })();
+
+      var Show = (function (C) {
+        'use strict';
+        var cur = null;
+
+        function visibleList(deck) { var a = [], i; for (i = 0; i < deck.slides.length; i++) if (!deck.slides[i].hidden) a.push(i); return a; }
+        function steps(slide) {
+          // group animations into click steps; step 0 runs automatically when the slide appears
+          var out = [[]], i, base = 0, prevEnd = 0, prevStart = 0;
+          for (i = 0; i < (slide.anims || []).length; i++) {
+            var a = slide.anims[i], dur = Math.max(0.001, C.num(a.du)) * 1000, dl = C.num(a.dl) * 1000, start;
+            if (a.st === 'click') { out.push([]); base = 0; prevStart = 0; prevEnd = 0; start = dl; }
+            else if (a.st === 'after') start = prevEnd + dl;
+            else start = prevStart + dl;
+            out[out.length - 1].push({ a: a, start: start, dur: dur });
+            prevStart = start; prevEnd = Math.max(prevEnd, start + dur);
+          }
+          return out;
+        }
+        function frames(a) {
+          var dir = a.dir, off = { b: 'translate(0,700px)', t: 'translate(0,-700px)', l: 'translate(-1100px,0)', r: 'translate(1100px,0)' };
+          var clip = { b: 'inset(100% 0 0 0)', t: 'inset(0 0 100% 0)', l: 'inset(0 100% 0 0)', r: 'inset(0 0 0 100%)' };
+          switch (a.ef) {
+            case 'appear': return [{ opacity: 0 }, { opacity: 1 }];
+            case 'fade': return [{ opacity: 0 }, { opacity: 1 }];
+            case 'fly': return [{ transform: off[dir || 'b'] || off.b }, { transform: 'translate(0,0)' }];
+            case 'wipe': return [{ clipPath: clip[dir || 'b'] || clip.b }, { clipPath: 'inset(0 0 0 0)' }];
+            case 'zoom': return [{ transform: 'scale(0.1)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }];
+            case 'float': return [{ transform: 'translate(0,' + (dir === 'd' ? -60 : 60) + 'px)', opacity: 0 }, { transform: 'translate(0,0)', opacity: 1 }];
+            case 'pulse': return [{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }];
+            case 'grow': return [{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }];
+            case 'spin': return [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }];
+            case 'disappear': return [{ opacity: 1 }, { opacity: 0 }];
+            case 'fadeout': return [{ opacity: 1 }, { opacity: 0 }];
+            case 'flyout': return [{ transform: 'translate(0,0)' }, { transform: off[dir || 'b'] || off.b }];
+          }
+          return [{ opacity: 1 }, { opacity: 1 }];
+        }
+        function firstIsEntrance(slide, oid) {
+          for (var i = 0; i < (slide.anims || []).length; i++) if (slide.anims[i].o === oid) return C.ANIMS[slide.anims[i].ef] && C.ANIMS[slide.anims[i].ef][0] === 'entr';
+          return false;
+        }
+
+        function Player(deck, startIdx, opts) {
+          this.deck = deck; this.opts = opts || {};
+          this.vis = visibleList(deck);
+          this.t0 = Date.now();
+          this.seen = {}; this.hist = [];
+          this.idx = Math.max(0, Math.min(deck.slides.length - 1, startIdx || 0));
+          this.from = this.idx;
+          this.anims = []; this.trAnims = []; this.step = 0; this.ended = false; this.numBuf = ''; this.blank = '';
+          this.build();
+          this.go(this.idx, false, true);
+        }
+        Player.prototype.build = function () {
+          var self = this, root = document.createElement('div');
+          root.className = 'ss'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Slide show');
+          root.innerHTML = '<div class="ss-stage"></div><div class="ss-end">End of slide show, click to exit.</div><div class="ss-blank"></div>' +
+            '<div class="ss-note">Web links open in a new tab.</div>' +
+            '<div class="ss-bar"><button data-ss="prev" title="Previous (P, Left arrow)" aria-label="Previous">&#9664;</button><span class="ss-pos"></span><button data-ss="next" title="Next (N, Space, Right arrow)" aria-label="Next">&#9654;</button>' +
+            '<button data-ss="fs" class="ss-fs" title="Full screen">Full screen</button><button data-ss="end" title="End Show (Esc)">End Show</button></div>';
+          document.body.appendChild(root);
+          this.root = root; this.stage = root.querySelector('.ss-stage');
+          this.fit();
+          this.onResize = function () { self.fit(); };
+          window.addEventListener('resize', this.onResize);
+          this.onKey = function (e) { self.key(e); };
+          document.addEventListener('keydown', this.onKey, true);
+          root.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-ss]') : null;
+            if (b) { e.stopPropagation(); var a = b.getAttribute('data-ss'); if (a === 'prev') self.prev(); else if (a === 'next') self.next(); else if (a === 'end') self.end(); else if (a === 'fs') self.toggleFs(); return; }
+            var act = e.target.closest ? e.target.closest('[data-act]') : null;
+            if (act) { e.preventDefault(); e.stopPropagation(); self.action(act.getAttribute('data-act')); return; }
+            var lnk = e.target.closest ? e.target.closest('a[href]') : null;
+            if (lnk) { e.stopPropagation(); return; }
+            if (self.ended) { self.end(); return; }
+            self.next();
+          });
+          root.addEventListener('contextmenu', function (e) { e.preventDefault(); self.prev(); });
+          var hideT = null;
+          root.addEventListener('mousemove', function () { root.className = 'ss bar-on'; clearTimeout(hideT); hideT = setTimeout(function () { if (self.root) self.root.className = 'ss'; }, 2500); });
+          this.onFs = function () {
+            self.updateFsBtn();
+            if (self.ownFs && !FS.is()) { self.ownFs = false; if (!self.closed) self.end(); }
+          };
+          FS.onChange(this.onFs);
+          if (this.opts.fullscreen !== false && FS.enabled() && !FS.is()) {
+            FS.request(document.documentElement, function (ok) { if (ok && !self.closed) self.ownFs = true; self.updateFsBtn(); });
+          }
+          this.updateFsBtn();
+        };
+        Player.prototype.updateFsBtn = function () {
+          var b = this.root && this.root.querySelector('.ss-fs'); if (!b) return;
+          b.style.display = FS.enabled() ? '' : 'none';
+          b.textContent = FS.is() ? 'Exit full screen' : 'Full screen';
+          this.fit();
+        };
+        Player.prototype.toggleFs = function () {
+          var self = this;
+          if (FS.is()) { this.ownFs = false; FS.exit(); }
+          else FS.request(document.documentElement, function (ok) { if (ok) self.ownFs = true; self.updateFsBtn(); });
+        };
+        Player.prototype.fit = function () {
+          if (!this.root) return;
+          var w = this.root.clientWidth || window.innerWidth, h = this.root.clientHeight || window.innerHeight, k = Math.min(w / C.W, h / C.H);
+          this.k = k;
+          this.stage.style.width = Math.round(C.W * k) + 'px'; this.stage.style.height = Math.round(C.H * k) + 'px';
+          var sls = this.stage.querySelectorAll('.sl'), i; for (i = 0; i < sls.length; i++) sls[i].style.transform = 'scale(' + k + ')';
+        };
+        Player.prototype.layer = function (idx) {
+          var L = document.createElement('div'); L.className = 'ss-layer';
+          L.innerHTML = C.renderSlide(this.deck, this.deck.slides[idx], { mode: 'show', idx: idx });
+          var sl = L.firstChild; sl.style.transform = 'scale(' + this.k + ')';
+          var s = this.deck.slides[idx], obs = L.querySelectorAll('.ob[data-o]'), i;
+          for (i = 0; i < obs.length; i++) if (!obs[i].getAttribute('data-m') && firstIsEntrance(s, +obs[i].getAttribute('data-o'))) obs[i].style.visibility = 'hidden';
+          return L;
+        };
+        Player.prototype.stopAnims = function (finish) {
+          var i;
+          for (i = 0; i < this.anims.length; i++) { try { if (finish) this.anims[i].finish(); else this.anims[i].cancel(); } catch (e) { /* gone */ } }
+          if (!finish) this.anims = [];
+        };
+        Player.prototype.finishTr = function () {
+          for (var i = 0; i < this.trAnims.length; i++) { try { this.trAnims[i].finish(); } catch (e) { /* gone */ } }
+          this.trAnims = [];
+        };
+        Player.prototype.go = function (idx, back, first) {
+          var self = this, deck = this.deck;
+          if (idx < 0 || idx >= deck.slides.length) return;
+          this.finishTr();
+          this.stopAnims(false);
+          this.ended = false; this.root.querySelector('.ss-end').style.display = 'none';
+          if (!first && idx !== this.idx) this.hist.push(this.idx);
+          this.idx = idx; this.seen[idx] = 1;
+          var old = this.stage.querySelector('.ss-layer.cur'), L = this.layer(idx), s = deck.slides[idx];
+          L.className = 'ss-layer cur';
+          this.stage.appendChild(L);
+          this.cur = L;
+          this.steps = steps(s); this.step = 0;
+          var tr = s.tr, done = function () {
+            if (old && old.parentNode) old.parentNode.removeChild(old);
+            self.trAnims = [];
+            if (back) self.runAllSteps(); else self.runStep(0);
+          };
+          if (old) old.className = 'ss-layer';
+          if (tr && old && !back && L.animate) this.transition(tr, old, L, done);
+          else done();
+          var hasWeb = !!L.querySelector('a[target="_blank"]'), note = this.root.querySelector('.ss-note');
+          note.className = 'ss-note' + (hasWeb ? ' on' : '');
+          var pos = this.vis.indexOf(idx);
+          this.root.querySelector('.ss-pos').textContent = 'Slide ' + (idx + 1) + ' of ' + deck.slides.length;
+          if (this.opts.onSlide) this.opts.onSlide(idx, pos);
+        };
+        Player.prototype.transition = function (tr, old, L, done) {
+          var d = Math.max(10, C.num(tr.du, 0.7) * 1000), dir = tr.dir, o = { duration: d, easing: 'ease-in-out', fill: 'both' }, a1 = null, a2 = null;
+          var X = { r: ['translate(100%,0)', 'translate(-100%,0)'], l: ['translate(-100%,0)', 'translate(100%,0)'], b: ['translate(0,100%)', 'translate(0,-100%)'], t: ['translate(0,-100%)', 'translate(0,100%)'] };
+          var clip = { r: 'inset(0 0 0 100%)', l: 'inset(0 100% 0 0)', t: 'inset(0 0 100% 0)', b: 'inset(100% 0 0 0)' };
+          var z = 'translate(0,0)';
+          switch (tr.ty) {
+            case 'fade': a1 = L.animate([{ opacity: 0 }, { opacity: 1 }], o); break;
+            case 'push': var p = X[dir] || X.b; a1 = L.animate([{ transform: p[0] }, { transform: z }], o); a2 = old.animate([{ transform: z }, { transform: p[1] }], o); break;
+            case 'wipe': a1 = L.animate([{ clipPath: clip[dir] || clip.r }, { clipPath: 'inset(0 0 0 0)' }], o); break;
+            case 'split':
+              if (dir === 'vi' || dir === 'hi') { old.style.zIndex = 3; a2 = old.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: dir === 'vi' ? 'inset(0 50% 0 50%)' : 'inset(50% 0 50% 0)' }], o); }
+              else a1 = L.animate([{ clipPath: dir === 'ho' ? 'inset(50% 0 50% 0)' : 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0 0 0)' }], o);
+              break;
+            case 'reveal': old.style.zIndex = 3; a2 = old.animate([{ transform: z, opacity: 1 }, { transform: (X[dir] || X.r)[1], opacity: 0 }], o); break;
+            case 'cover': a1 = L.animate([{ transform: (X[dir] || X.r)[0] }, { transform: z }], o); break;
+            case 'zoom':
+              if (dir === 'out') { old.style.zIndex = 3; a2 = old.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], o); }
+              else a1 = L.animate([{ transform: 'scale(0.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], o);
+              break;
+          }
+          var self = this, main = a1 || a2;
+          this.trAnims = [a1, a2].filter(function (x) { return x; });
+          if (!main) { done(); return; }
+          var fired = false;
+          main.onfinish = function () { if (fired) return; fired = true; var i; for (i = 0; i < self.trAnims.length; i++) { try { self.trAnims[i].cancel(); } catch (e) { /* gone */ } } done(); };
+          main.oncancel = main.onfinish;
+        };
+        Player.prototype.runStep = function (k, instant) {
+          var st = this.steps[k], i, s = this.deck.slides[this.idx];
+          if (!st) return;
+          for (i = 0; i < st.length; i++) {
+            var it = st[i], el = this.cur.querySelector('.ob[data-o="' + it.a.o + '"]');
+            if (!el || !el.animate) continue;
+            el.style.visibility = 'visible';
+            var an = el.animate(frames(it.a), { duration: it.dur, delay: it.start, fill: 'both', easing: it.a.ef === 'spin' || it.a.ef === 'pulse' ? 'linear' : 'ease-out' });
+            if (C.ANIMS[it.a.ef][0] === 'emph' && it.a.ef !== 'grow') an.onfinish = null;
+            this.anims.push(an);
+            if (instant) { try { an.finish(); } catch (e) { /* ok */ } }
+          }
+          this.step = k;
+          void s;
+        };
+        Player.prototype.runAllSteps = function () { for (var k = 0; k < this.steps.length; k++) this.runStep(k, true); };
+        Player.prototype.nextVisible = function (dir) {
+          var i = this.idx + dir;
+          while (i >= 0 && i < this.deck.slides.length && this.deck.slides[i].hidden) i += dir;
+          return i;
+        };
+        Player.prototype.next = function () {
+          if (this.closed) return;
+          if (this.blank) { this.setBlank(''); return; }
+          if (this.trAnims.length) { this.finishTr(); return; }
+          if (this.ended) { this.end(); return; }
+          var pending = false, i;
+          for (i = 0; i < this.anims.length; i++) if (this.anims[i].playState === 'running') pending = true;
+          if (pending) { this.stopAnims(true); return; }
+          if (this.step + 1 < this.steps.length) { this.runStep(this.step + 1); return; }
+          var n = this.nextVisible(1);
+          if (n >= this.deck.slides.length) { this.ended = true; this.root.querySelector('.ss-end').style.display = 'flex'; return; }
+          this.go(n);
+        };
+        Player.prototype.prev = function () {
+          if (this.closed) return;
+          if (this.blank) { this.setBlank(''); return; }
+          if (this.ended) { this.ended = false; this.root.querySelector('.ss-end').style.display = 'none'; return; }
+          if (this.step > 0) {
+            var k = this.step - 1; this.stopAnims(false);
+            var L = this.layer(this.idx); L.className = 'ss-layer cur';
+            this.stage.replaceChild(L, this.cur); this.cur = L;
+            for (var j = 0; j <= k; j++) this.runStep(j, true);
+            this.step = k; return;
+          }
+          var p = this.nextVisible(-1);
+          if (p >= 0) this.go(p, true);
+        };
+        Player.prototype.action = function (a) {
+          var m = /^sl:(\d+)$/.exec(a), i;
+          if (a === 'next') { var n = this.nextVisible(1); if (n < this.deck.slides.length) this.go(n); else { this.ended = true; this.root.querySelector('.ss-end').style.display = 'flex'; } }
+          else if (a === 'prev') { var p = this.nextVisible(-1); if (p >= 0) this.go(p, true); }
+          else if (a === 'first') this.go(0);
+          else if (a === 'last') this.go(this.deck.slides.length - 1);
+          else if (a === 'return') { if (this.hist.length) { var r = this.hist.pop(); this.go(r, true, true); } }
+          else if (m) { i = C.slideIndex(this.deck, +m[1]); if (i >= 0) this.go(i); }
+        };
+        Player.prototype.setBlank = function (c) {
+          this.blank = this.blank === c ? '' : c;
+          var b = this.root.querySelector('.ss-blank');
+          b.style.display = this.blank ? 'block' : 'none'; b.style.background = this.blank === 'w' ? '#fff' : '#000';
+        };
+        Player.prototype.key = function (e) {
+          if (this.closed) return;
+          var k = e.key, used = true;
+          if (e.ctrlKey || e.metaKey || e.altKey) { if (k === 'F5' || k === 'r' || k === 'R') e.preventDefault(); e.stopPropagation(); return; }
+          if (/^[0-9]$/.test(k)) { this.numBuf = (this.numBuf + k).slice(-4); }
+          else if (k === 'Enter' && this.numBuf) { var n = parseInt(this.numBuf, 10) - 1; this.numBuf = ''; if (n >= 0 && n < this.deck.slides.length) this.go(n); }
+          else if (k === ' ' || k === 'Enter' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === 'n' || k === 'N') this.next();
+          else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace' || k === 'p' || k === 'P') this.prev();
+          else if (k === 'Home') this.go(this.nextVisibleFrom(0));
+          else if (k === 'End') this.go(this.lastVisible());
+          else if (k === 'b' || k === 'B' || k === '.') this.setBlank('b');
+          else if (k === 'w' || k === 'W' || k === ',') this.setBlank('w');
+          else if (k === 'Escape' || k === '-') this.end();
+          else if (k === 'F5' || k === 'Tab' || k === 'F10') { /* swallow */ }
+          else used = false;
+          if (k !== 'Enter' && !/^[0-9]$/.test(k)) this.numBuf = '';
+          if (used || k.length === 1) { e.preventDefault(); e.stopPropagation(); }
+        };
+        Player.prototype.nextVisibleFrom = function (i) { while (i < this.deck.slides.length - 1 && this.deck.slides[i].hidden) i++; return i; };
+        Player.prototype.lastVisible = function () { var i = this.deck.slides.length - 1; while (i > 0 && this.deck.slides[i].hidden) i--; return i; };
+        Player.prototype.end = function () {
+          if (this.closed) return;
+          this.closed = true;
+          this.stopAnims(false); this.finishTr();
+          document.removeEventListener('keydown', this.onKey, true);
+          window.removeEventListener('resize', this.onResize);
+          if (this.root && this.root.parentNode) this.root.parentNode.removeChild(this.root);
+          if (this.ownFs && FS.is()) { this.ownFs = false; FS.exit(); }
+          var seen = 0, k, last = this.lastVisible();
+          for (k in this.seen) if (this.seen.hasOwnProperty(k)) seen++;
+          var res = { from: this.from, seen: seen, n: this.deck.slides.length, end: !!this.seen[last], ms: Date.now() - this.t0 };
+          if (cur === this) cur = null;
+          if (this.opts.onEnd) this.opts.onEnd(res);
+        };
+
+        function start(deck, idx, opts) {
+          if (cur) cur.end();
+          cur = new Player(deck, idx, opts);
+          return cur;
+        }
+        return { start: start, active: function () { return cur; }, steps: steps };
+      })(Core);
+      // ===================== Career Pitch: teacher review + replay =====================
+      var C = Core;
+      function $(id) { return document.getElementById(id); }
+      var PREVIEW_KEY = 'career-pitch-preview';
+      var CK_EVERY = 20, GAP_MIN = 300, GAP_MAX = 2500;
+      var stageEl = $('rstage'), wrapEl = $('stagewrap');
+      var R = null, shown = null, raf = null, speed = 4;
+      function fmtDur(ms) { return C.fmtDur(ms); }
+      function initials(n) { var p = String(n || '?').split(/\s+/); return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); }
+
+      // ---------------------------------------------------------------- build the replay
+      function build(art) {
+        var ops = (Array.isArray(art.log) ? art.log : []).filter(function (o) { return o && typeof o === 'object' && typeof o.k === 'string'; });
+        var base = C.validDeck(art.base) ? C.sanitizeDeck(art.base) : C.newDeck();
+        var doc = new C.Doc(base), caps = [], ks = [], foc = [], ck = {}, ct = [], c = 0, last = 0, i, cur = base.slides[0].id;
+        function snap(d) { return { d: JSON.stringify(d.deck), u: d.undo.slice(), r: d.redo.slice() }; }
+        ck[0] = snap(doc);
+        for (i = 0; i < ops.length; i++) {
+          var op = ops[i];
+          try { caps.push(C.describe(op, doc.deck)); } catch (e) { caps.push(String(op.k)); }
+          ks.push(op.ks ? String(op.ks).slice(0, 40) : '');
+          try { doc.apply(op); } catch (e2) { /* a damaged entry is skipped */ }
+          var f = null; try { f = C.opSlide(op, doc.deck); } catch (e3) { f = null; }
+          if (f !== null && f !== undefined && (f === 'M' || C.getSlide(doc.deck, f))) cur = f;
+          else if (cur !== 'M' && !C.getSlide(doc.deck, cur)) cur = doc.deck.slides[0].id;
+          if (op.k === 'key' && /Closed Master View/.test(String(op.what || '')) && cur === 'M') cur = doc.deck.slides[0].id;
+          foc.push(cur);
+          if ((i + 1) % CK_EVERY === 0) ck[i + 1] = snap(doc);
+          var t = +op.t, dt = isFinite(t) ? t - last : 0;
+          c += Math.max(GAP_MIN, Math.min(GAP_MAX, isFinite(dt) ? dt : GAP_MIN));
+          ct.push(c); if (isFinite(t)) last = t;
+        }
+        var final = C.validDeck(art.deck) ? C.sanitizeDeck(art.deck) : doc.deck;
+        var mismatch = C.validDeck(art.deck) && C.canon(doc.deck) !== C.canon(final);
+        var totalReal = art.stats && isFinite(+art.stats.timeSpentMs) ? +art.stats.timeSpentMs : last;
+        return { art: art, ops: ops, caps: caps, ks: ks, foc: foc, ck: ck, ct: ct, totalC: c + 600, N: ops.length, final: final, mismatch: mismatch,
+          totalReal: totalReal, k: ops.length, pos: c + 600, cache: null, view: null, thCache: [] };
+      }
+      function deckAt(k) {
+        if (R.cache && R.cache.k <= k && k - R.cache.k < CK_EVERY * 2) { /* continue forwards */ }
+        else {
+          var b = Math.floor(k / CK_EVERY) * CK_EVERY, s;
+          while (!(s = R.ck[b]) && b > 0) b -= CK_EVERY;
+          var d = new C.Doc(C.newDeck()); d.deck = JSON.parse(s.d); d.undo = s.u.slice(); d.redo = s.r.slice();
+          R.cache = { k: b, doc: d };
+        }
+        while (R.cache.k < k) { try { R.cache.doc.apply(R.ops[R.cache.k]); } catch (e) { /* skip */ } R.cache.k++; }
+        return R.cache.doc.deck;
+      }
+      function kAt(pos) { var lo = 0, hi = R.N; while (lo < hi) { var mid = (lo + hi) >> 1; if (R.ct[mid] <= pos) lo = mid + 1; else hi = mid; } return lo; }
+
+      // ---------------------------------------------------------------- render step k
+      function fitStage() {
+        var w = wrapEl.clientWidth - 24, h = wrapEl.clientHeight - 20, k = Math.max(0.1, Math.min(w / C.W, h / C.H));
+        stageEl.style.width = Math.round(C.W * k) + 'px'; stageEl.style.height = Math.round(C.H * k) + 'px';
+        var sl = stageEl.firstChild; if (sl) sl.style.transform = 'scale(' + k + ')';
+        return k;
+      }
+      function show(k, opts) {
+        opts = opts || {};
+        R.k = k;
+        var atEnd = k >= R.N, d = atEnd ? R.final : deckAt(k), op = k > 0 && !atEnd ? R.ops[k - 1] : null, v;
+        if (opts.keepView && R.view !== null && (R.view === 'M' || C.getSlide(d, R.view))) v = R.view;
+        else if (op) v = R.foc[k - 1];
+        else v = R.view !== null && (R.view === 'M' || C.getSlide(d, R.view)) ? R.view : d.slides[0].id;
+        if (v !== 'M' && !C.getSlide(d, v)) v = d.slides[0].id;
+        R.view = v; R.deck = d;
+        var html, idx = v === 'M' ? -1 : C.slideIndex(d, v), s = v === 'M' ? null : d.slides[idx];
+        html = v === 'M' ? C.renderSlide(d, null, { masterView: 'M' }) : C.renderSlide(d, s, { mode: 'view', idx: idx, badges: true });
+        stageEl.innerHTML = html;
+        fitStage();
+        if (op) {
+          var ids = C.opObjs(op), i;
+          for (i = 0; i < ids.length; i++) { var el = stageEl.querySelector('.ob[data-o="' + (+ids[i]) + '"]'); if (el) el.className += ' hl'; }
+        }
+        $('vt').innerHTML = v === 'M' ? 'Slide Master <span>&middot; shown on every slide</span>' : 'Slide ' + (idx + 1) + ' of ' + d.slides.length + (s.hidden ? ' (hidden)' : '') + ' <span>&middot; ' + C.esc(C.snippet(C.titleOf(s) || '(no title)', 60)) + '</span>';
+        var nt = s ? String(s.notes || '') : '';
+        $('rnotes').innerHTML = '<b>Speaker notes</b>' + (v === 'M' ? '<span class="none">The slide master has no notes.</span>' : nt ? C.esc(nt) : '<span class="none">No notes on this slide.</span>');
+        renderThumbs(d, v, op && !atEnd ? R.foc[k - 1] : null);
+        var now = $('now');
+        if (op && opts.caption !== false) { now.innerHTML = (R.ks[k - 1] ? '<span class="ks">' + C.esc(R.ks[k - 1]) + '</span>' : '') + C.esc(R.caps[k - 1]); now.className = 'now show'; }
+        else now.className = 'now';
+        $('final-tag').className = 'final-tag' + (atEnd ? '' : ' hide');
+        updateBar();
+      }
+      function renderThumbs(d, v, changed) {
+        var box = $('rthumbs'), items = [], i;
+        var hasMaster = (d.master.objs && d.master.objs.length) || C.keys(d.master.title || {}).length || C.keys(d.master.body || {}).length;
+        for (i = 0; i < d.slides.length; i++) {
+          var s = d.slides[i];
+          items.push({ cls: 'rth' + (s.id === v ? ' on' : '') + (s.hidden ? ' hid' : '') + (changed === s.id ? ' chg' : ''), key: String(s.id),
+            html: '<div class="n">' + (i + 1) + (s.tr || (s.anims && s.anims.length) ? '<i>&#9733;</i>' : '') + '</div><div class="b">' + C.renderSlide(d, s, { mode: 'view', idx: i }) + '</div>' });
+        }
+        if (hasMaster || v === 'M') items.push({ cls: 'rth m' + (v === 'M' ? ' on' : '') + (changed === 'M' ? ' chg' : ''), key: 'M', html: '<div class="n">M</div><div class="b" title="Slide Master">' + C.renderSlide(d, null, { masterView: 'M' }) + '</div>' });
+        while (box.children.length > items.length) box.removeChild(box.lastChild);
+        for (i = 0; i < items.length; i++) {
+          var el = box.children[i];
+          if (!el) { el = document.createElement('div'); box.appendChild(el); R.thCache[i] = null; }
+          if (R.thCache[i] !== items[i].html) { el.innerHTML = items[i].html; R.thCache[i] = items[i].html; }
+          el.className = items[i].cls; el.setAttribute('data-v', items[i].key);
+        }
+        var on = box.querySelector('.rth.on');
+        if (on) { var r = on.getBoundingClientRect(), br = box.getBoundingClientRect(); if (r.top < br.top || r.bottom > br.bottom) box.scrollTop += r.top - br.top - 30; }
+      }
+      $('rthumbs').addEventListener('click', function (e) {
+        var t = e.target.closest('[data-v]'); if (!t || !R) return;
+        var v = t.getAttribute('data-v'); R.view = v === 'M' ? 'M' : +v;
+        show(R.k, { keepView: true, caption: false });
+      });
+      window.addEventListener('resize', function () { if (R) fitStage(); });
+
+      // ---------------------------------------------------------------- replay controls
+      var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+      function playing() { return raf !== null; }
+      function setPlayIcon() { $('play').innerHTML = playing() ? PAUSE : PLAY; $('play').setAttribute('aria-label', playing() ? 'Pause replay' : 'Play replay'); }
+      function updateBar() {
+        var p = R.totalC ? Math.min(1, R.pos / R.totalC) : 1;
+        $('scrub').value = Math.round(p * 1000); $('fill').style.width = (p * 100) + '%';
+        var tReal = R.k >= R.N ? R.totalReal : (R.k > 0 ? +R.ops[R.k - 1].t || 0 : 0);
+        $('time').innerHTML = fmtDur(tReal) + ' <span>/ ' + fmtDur(R.totalReal) + '</span>';
+      }
+      function pause() { if (raf !== null) cancelAnimationFrame(raf); raf = null; setPlayIcon(); }
+      function play() {
+        if (!R || !R.N) return;
+        if (R.k >= R.N) { R.pos = 0; R.cache = null; show(0, { caption: false }); }
+        var lastTs = null;
+        function frame(ts) {
+          if (lastTs === null) lastTs = ts;
+          R.pos += (ts - lastTs) * speed; lastTs = ts;
+          if (R.pos >= R.totalC) { R.pos = R.totalC; show(R.N); pause(); return; }
+          var k = kAt(R.pos);
+          if (k !== R.k) show(k); else updateBar();
+          raf = requestAnimationFrame(frame);
+        }
+        raf = requestAnimationFrame(frame);
+        setPlayIcon();
+      }
+      $('play').addEventListener('click', function () { if (playing()) pause(); else play(); });
+      $('scrub').addEventListener('input', function () { if (!R) return; pause(); R.pos = +this.value / 1000 * R.totalC; show(R.pos >= R.totalC ? R.N : kAt(R.pos)); });
+      $('speeds').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-speed]'); if (!b) return;
+        speed = +b.getAttribute('data-speed');
+        var bs = this.querySelectorAll('button'), i; for (i = 0; i < bs.length; i++) bs[i].className = bs[i] === b ? 'on' : '';
+      });
+      $('tofinal').addEventListener('click', function () { if (!R) return; pause(); R.pos = R.totalC; show(R.N); });
+      function jump(k) { pause(); k = Math.max(0, Math.min(R.N, k)); R.pos = k >= R.N ? R.totalC : (k > 0 ? R.ct[k - 1] : 0); show(k); }
+      document.addEventListener('keydown', function (e) {
+        if (!R || Show.active() || (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
+        if (e.key === ' ') { e.preventDefault(); if (playing()) pause(); else play(); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); jump(R.k + (e.key === 'ArrowRight' ? 1 : -1)); }
+        else if (e.key === 'F5') { e.preventDefault(); playShow(); }
+      });
+      function markClass(op) {
+        if (op.k === 'undo') return 'u';
+        if (op.xp) return 'x';
+        if (op.k === 'ss') return 's';
+        if (/^(theme|bg|tr|anA|mst|hf)$/.test(op.k) || op.s === 'M') return 'c';
+        if (op.k === 'addSl' || op.k === 'dupSl') return 'n';
+        return null;
+      }
+      function renderMarks() {
+        var h = '', i;
+        for (i = 0; i < R.N; i++) {
+          var cls = markClass(R.ops[i]); if (cls === null) continue;
+          h += '<span class="mk ' + cls + '" style="left:' + (R.ct[i] / R.totalC * 100).toFixed(2) + '%"></span>';
+        }
+        $('marks').innerHTML = h;
+      }
+
+      // ---------------------------------------------------------------- slide show for the teacher
+      function playShow() {
+        if (!R) return;
+        pause();
+        var d = C.clone(R.final), start = 0;
+        Show.start(d, start, { fullscreen: true });
+      }
+      $('btn-play-show').addEventListener('click', playShow);
+
+      // ---------------------------------------------------------------- side panel
+      function n0(v) { v = +v; return isFinite(v) && v >= 0 ? Math.round(v) : 0; }
+      function renderSide(art, sub) {
+        var st = art.stats && typeof art.stats === 'object' ? art.stats : {}, live = C.stats(R.ops, art.prior && typeof art.prior === 'object' ? art.prior : null), ds = C.deckStats(R.final), h = '', i;
+        var settings = art.settings && typeof art.settings === 'object' ? art.settings : {};
+        var g = C.grade(R.final, C.evidenceFrom(R.ops, art.prior), { minSlides: settings.minSlides });
+        var checks = Array.isArray(art.checks) && art.checks.length ? art.checks : g.checks;
+        var earned = 0, total = 0;
+        for (i = 0; i < checks.length; i++) { total += n0(checks[i].pts); if (checks[i].pass === true) earned += n0(checks[i].pts); }
+        var list = live.shortcutList, names = Object.keys(list).sort(function (a, b) { return list[b] - list[a]; });
+        function tile(v, l, cls) { return '<div class="tile' + (cls ? ' ' + cls : '') + '"><b>' + C.esc(String(v)) + '</b><span>' + l + '</span></div>'; }
+        h += '<div class="card"><h2>Summary</h2><div class="tiles">' +
+          tile(fmtDur(n0(st.timeSpentMs) || R.totalReal), 'time spent') + tile(live.edits, 'edits') + tile(ds.slides, 'slides') +
+          tile(ds.words, 'words on slides') + tile(ds.anims, 'animations') + tile(ds.trans, 'slides with transitions') +
+          tile(ds.notes, 'slides with notes') + tile(live.shortcuts, 'keyboard shortcuts used') + tile(live.undos, 'undos') +
+          tile(live.xpastes, 'outside pastes', live.xpastes ? 'warn' : '') + tile(live.shows, 'slide-show runs') + tile(names.length, 'different shortcuts') +
+          '</div>';
+        if (names.length) {
+          h += '<div class="chips">';
+          for (i = 0; i < names.length && i < 16; i++) h += '<span class="chip">' + C.esc(names[i]) + (list[names[i]] > 1 ? ' &times;' + n0(list[names[i]]) : '') + '</span>';
+          h += '</div>';
+        }
+        h += '</div>';
+        h += '<div class="card"><h2>Checklist <span class="count' + (earned === total ? '' : ' part') + '">' + earned + ' / ' + total + '</span></h2><ul class="checks">';
+        for (i = 0; i < checks.length; i++) {
+          var k = checks[i] || {}, pass = k.pass === true;
+          h += '<li class="' + (pass ? 'ok' : '') + '"><span class="ic ' + (pass ? 'yes' : 'no') + '">' + (pass ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '&times;') + '</span>' +
+            '<div class="tx">' + C.esc(k.label) + '<div class="meta">Standard ' + C.esc(k.std) + '</div>' + (!pass && k.hint ? '<div class="why">' + C.esc(k.hint) + '</div>' : '') + '</div><span class="pt">' + (pass ? n0(k.pts) : 0) + '/' + n0(k.pts) + '</span></li>';
+        }
+        h += '</ul></div>';
+        // outside pastes and slide-show runs, each jumps the replay to that moment
+        var xs = [], runs = [];
+        for (i = 0; i < R.N; i++) { if (R.ops[i].xp) xs.push(i); if (R.ops[i].k === 'ss') runs.push(i); }
+        h += '<div class="card"><h2>Text pasted from outside</h2>';
+        if (!xs.length && !(art.prior && n0(art.prior.xpastes))) h += '<p class="setl">None. Everything on the slides was typed in the activity (or copied within it).</p>';
+        else {
+          h += '<ul class="xlist">';
+          for (i = 0; i < xs.length; i++) h += '<li data-step="' + (xs[i] + 1) + '"><span class="tm">' + fmtDur(+R.ops[xs[i]].t || 0) + '</span><span>' + C.esc(R.caps[xs[i]]) + '</span></li>';
+          h += '</ul>' + (art.prior && n0(art.prior.xpastes) ? '<p class="setl">Plus ' + n0(art.prior.xpastes) + ' earlier paste(s) folded into a long session.</p>' : '');
+        }
+        h += '</div>';
+        if (runs.length) {
+          h += '<div class="card"><h2>Slide show runs</h2><ul class="xlist">';
+          for (i = 0; i < runs.length; i++) h += '<li data-step="' + (runs[i] + 1) + '"><span class="tm">' + fmtDur(+R.ops[runs[i]].t || 0) + '</span><span>' + C.esc(R.caps[runs[i]]) + '</span></li>';
+          h += '</ul></div>';
+        }
+        var pwName = (C.PATHWAYS[C.pathwayId(settings.pathway)] || C.PATHWAYS.choice).name;
+        h += '<div class="card"><details><summary>Assignment settings</summary><p class="setl">Pathway: ' + C.esc(pwName) + '<br>Minimum slides: ' + n0(settings.minSlides || 7) + '<br>Live checklist shown to the student: ' + (settings.showChecklist === false ? 'no' : 'yes') + '</p></details></div>';
+        $('side').innerHTML = h;
+        var sv = $('score');
+        if (sub && typeof sub.score === 'number' && typeof sub.maxScore === 'number' && sub.maxScore !== total) $('score-v').textContent = n0(sub.score * 100) / 100 + ' / ' + n0(sub.maxScore);
+        else $('score-v').textContent = earned + ' / ' + total;
+        sv.className = 'score show';
+      }
+      $('side').addEventListener('click', function (e) { var li = e.target.closest('[data-step]'); if (li && R) jump(+li.getAttribute('data-step')); });
+
+      function load(art, meta) {
+        pause();
+        if (!art || typeof art !== 'object') { message('This submission has no presentation data.'); return; }
+        R = build(art);
+        $('replay').style.display = '';
+        renderMarks();
+        R.pos = R.totalC; R.view = R.final.slides[0].id;
+        show(R.N, { caption: false, keepView: true });
+        setPlayIcon();
+        renderSide(art, meta.sub);
+        $('who').className = 'who show';
+        $('who-name').textContent = meta.name || 'Student';
+        $('avatar').textContent = initials(meta.name);
+        var dt = meta.date ? new Date(meta.date) : null;
+        $('who-date').textContent = dt && !isNaN(dt.getTime()) ? 'Submitted ' + dt.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        var w = $('warn');
+        if (R.mismatch) { w.textContent = 'The replay could not rebuild every step exactly (for example after an older version of the activity). The final view shows the submitted presentation.'; w.className = 'banner warn show'; }
+        else if (art.prior && art.prior.droppedOps) { w.textContent = 'This was a long session: the replay starts after the first ' + n0(art.prior.droppedOps) + ' steps, which were folded in to keep the submission small. Totals include them.'; w.className = 'banner warn show'; }
+        else w.className = 'banner warn';
+      }
+      function message(msg) {
+        $('side').innerHTML = '<div class="card"><div class="msg">' + C.esc(msg) + '</div></div>';
+        $('replay').style.display = 'none';
+      }
+
+      // ---------------------------------------------------------------- full screen
+      function fsNote(msg) { var n = $('fsnote'); n.textContent = msg; n.className = 'fsnote show'; setTimeout(function () { n.className = 'fsnote'; }, 6000); }
+      $('btn-fs').addEventListener('click', function () {
+        if (FS.is()) { FS.exit(); return; }
+        var no = 'Full screen isn’t allowed here. Turn on Fullscreen for this activity in the Zest settings.';
+        if (!FS.enabled()) { fsNote(no); return; }
+        FS.request(document.documentElement, function (ok) { if (!ok) fsNote(no); });
+      });
+      FS.onChange(function () {
+        var on = FS.is() && !Show.active();
+        $('fs-label').textContent = on ? 'Exit full screen' : 'Full screen';
+        $('btn-fs').className = 'fsb' + (on ? ' on' : '');
+        setTimeout(function () { if (R) fitStage(); }, 50);
+      });
+
+      // ---------------------------------------------------------------- sample submission (made-up student)
+      function makeSample() {
+        var seed = 20261202;
+        function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        var doc = new C.Doc(C.newDeck()), log = [], t = 0;
+        function step(op, a, b) { t += Math.round((a + rnd() * (b - a)) * 1000); op.t = t; if (doc.apply(op)) log.push(op); return op; }
+        function d() { return doc.deck; }
+        function sl(i) { return d().slides[i]; }
+        function ph(i, n) { var s = sl(i), c = 0, j; for (j = 0; j < s.objs.length; j++) if (s.objs[j].t === 'ph') { if (c === n) return s.objs[j]; c++; } return null; }
+        function typeIn(i, n, lines, xp) {
+          var o = ph(i, n), s = sl(i), acc = [], j, w;
+          for (j = 0; j < lines.length; j++) {
+            var words = lines[j].split(' '), cut = xp ? words.length : Math.max(1, Math.ceil(words.length / 2));
+            for (w = cut; w <= words.length; w += Math.max(1, words.length - cut)) {
+              var cur = acc.concat([{ r: [{ t: words.slice(0, w).join(' ') }] }]);
+              var op = { k: 'tx', s: s.id, o: o.id, a: 0, d: C.getObj(s, o.id).paras.length, p: cur };
+              if (xp && j === lines.length - 1 && w === words.length) op.xp = lines.join('\n').length;
+              step(op, xp ? 2 : 3, xp ? 4 : 8);
+              if (w === words.length) break;
+            }
+            acc.push({ r: [{ t: lines[j] }] });
+          }
+        }
+        function notes(i, v) { step({ k: 'notes', s: sl(i).id, v: v }, 8, 20); }
+        function newSlide(lay) { step({ k: 'addSl', at: d().slides.length, lay: lay, ks: 'Ctrl+M' }, 4, 9); return d().slides.length - 1; }
+        typeIn(0, 0, ['Marketing Manager']); typeIn(0, 1, ['Avery Student']);
+        notes(0, 'Good morning! Today I will pitch a career in marketing.');
+        var i = newSlide('content'); typeIn(i, 0, ['Why I Chose Marketing']); typeIn(i, 1, ['I like being creative', 'I run our club’s social media', 'Every business needs customers']);
+        i = newSlide('content'); typeIn(i, 0, ['Entry-Level: Marketing Assistant']); typeIn(i, 1, ['Education: associate or bachelor’s degree', 'Salary: about $45,000 a year']);
+        notes(i, 'Assistants help plan ads and keep track of sales numbers.');
+        i = newSlide('content'); typeIn(i, 0, ['Mid-Level: Marketing Specialist']); typeIn(i, 1, ['Education: bachelor’s degree in marketing', 'Salary: about $68,000 a year']);
+        i = newSlide('content'); typeIn(i, 0, ['Upper-Level: Marketing Director']);
+        typeIn(i, 1, ['Education: bachelor’s degree, often an MBA', 'Salary: about $160,000 a year', 'Leads the whole marketing team and plans the budget for campaigns across the company'], true);
+        step({ k: 'undo', ks: 'Ctrl+Z' }, 10, 16);
+        typeIn(i, 1, ['Education: bachelor’s degree, often an MBA', 'Salary: about $160,000 a year']);
+        i = newSlide('content'); typeIn(i, 0, ['Skills Needed']); typeIn(i, 1, ['Creativity', 'Writing and speaking', 'Working with data']);
+        i = newSlide('content'); typeIn(i, 0, ['Sources']); typeIn(i, 1, ['Occupational Outlook Handbook', 'www.bls.gov/ooh']);
+        var s7 = sl(i), b7 = ph(i, 1);
+        step({ k: 'tx', s: s7.id, o: b7.id, a: 1, d: 1, p: [{ r: [{ t: 'www.bls.gov/ooh', h: 'https://www.bls.gov/ooh/' }] }], w: 'link', ks: 'Ctrl+K' }, 12, 20);
+        i = newSlide('section'); typeIn(i, 0, ['Questions?']); typeIn(i, 1, ['Thank you!']);
+        step({ k: 'theme', th: 'ember', v: 0 }, 15, 25);
+        step({ k: 'theme', th: 'ember', v: 2 }, 4, 8);
+        var s1 = sl(1), nid = d().nid;
+        step({ k: 'add', s: s1.id, objs: [{ id: nid, t: 'shape', sh: 'ab-next', x: 860, y: 456, w: 72, h: 54, link: { a: 'next' } }] }, 12, 20);
+        step({ k: 'link', s: s1.id, o: nid, l: { a: 'next' } }, 3, 6);
+        step({ k: 'key', what: 'Opened Slide Master view', s: 'M' }, 10, 16);
+        nid = d().nid;
+        step({ k: 'add', s: 'M', objs: [{ id: nid, t: 'shape', sh: 'rect', x: 0, y: 512, w: 960, h: 28, fill: '#0284c7' }] }, 10, 18);
+        step({ k: 'add', s: 'M', objs: [{ id: nid + 1, t: 'icon', ic: 'megaphone', x: 900, y: 6, w: 48, h: 48 }] }, 8, 14);
+        step({ k: 'mst', p: { title: { b: 1 } }, ks: 'Ctrl+B' }, 6, 10);
+        step({ k: 'key', what: 'Closed Master View' }, 4, 8);
+        step({ k: 'tr', ids: [sl(0).id], tr: { ty: 'fade', du: 0.7 } }, 12, 20);
+        step({ k: 'tr', ids: d().slides.map(function (x) { return x.id; }), tr: { ty: 'fade', dir: 'smooth', du: 0.7 }, w: 'all' }, 4, 8);
+        var a1 = d().nid;
+        step({ k: 'anA', s: sl(2).id, rep: true, a: { id: a1, o: ph(2, 1).id, ef: 'fly', dir: 'b', st: 'click', du: 0.5, dl: 0 } }, 12, 20);
+        step({ k: 'anA', s: sl(4).id, rep: true, a: { id: a1 + 1, o: ph(4, 1).id, ef: 'wipe', dir: 'l', st: 'click', du: 0.5, dl: 0 } }, 10, 16);
+        step({ k: 'anS', s: sl(4).id, id: a1 + 1, p: { st: 'after' } }, 4, 8);
+        step({ k: 'ss', from: 0, seen: 5, n: d().slides.length, end: false, ms: 64000, ks: 'F5' }, 70, 80);
+        var g = C.grade(d(), C.evidenceFrom(log), { minSlides: 7 }), st = C.stats(log), ds = C.deckStats(d());
+        return {
+          format: 'career-pitch/1', base: null, log: log, deck: d(), checks: g.checks, earned: g.earned, total: g.total,
+          stats: { timeSpentMs: t + 38000, edits: st.edits, undos: st.undos, shortcuts: st.shortcuts, shortcutList: st.shortcutList, xpastes: st.xpastes, xchars: st.xchars, shows: st.shows, slides: ds.slides, words: ds.words, anims: ds.anims, trans: ds.trans, notes: ds.notes },
+          settings: { pathway: 'Marketing, Sales & Service', minSlides: 7, showChecklist: true, maxScore: 0 }
+        };
+      }
+
+      // ---------------------------------------------------------------- start-up
+      Zest.onReady(function () {
+        if (shown === 'live') return;
+        shown = 'live';
+        $('preview-banner').className = 'banner preview';
+        if (!Zest.isReviewMode()) { message('This page is only available in SpeedGrader review mode.'); return; }
+        var sub = Zest.getSubmission();
+        if (!sub || !sub.artifacts) { stageEl.innerHTML = ''; message('No submission yet from this student.'); return; }
+        load(sub.artifacts, { name: sub.userName || 'Student', date: sub.submittedAt, sub: sub });
+      });
+      setTimeout(function () {
+        if (shown || Zest.isReady()) return;
+        shown = 'preview';
+        var mine = null;
+        try { var raw = sessionStorage.getItem(PREVIEW_KEY); if (raw) mine = JSON.parse(raw); } catch (e) { mine = null; }
+        $('preview-banner').className = 'banner preview show';
+        function showSample() {
+          $('pv-title').textContent = 'Sample submission (preview)';
+          $('pv-text').textContent = 'A made-up student, so you can try the replay. In SpeedGrader this shows the real student’s work.';
+          load(makeSample(), { name: 'Avery Student', date: '2026-11-18T14:37:00' });
+        }
+        function showMine() {
+          $('pv-title').textContent = 'Your preview submission';
+          $('pv-text').textContent = 'What a teacher sees in SpeedGrader. Press play to watch it rebuild.';
+          load(mine.artifacts, { name: 'You (preview)', date: mine.submittedAt });
+        }
+        if (mine && mine.artifacts) {
+          $('pv-tabs').style.display = 'inline-flex';
+          showMine();
+          $('pv-tabs').addEventListener('click', function (e) {
+            var s = e.target.getAttribute && e.target.getAttribute('data-src'); if (!s) return;
+            var b = this.querySelectorAll('button'), i; for (i = 0; i < b.length; i++) b[i].className = b[i] === e.target ? 'on' : '';
+            if (s === 'mine') showMine(); else showSample();
+          });
+        } else showSample();
+      }, 1200);
+      setPlayIcon();
+    })();
+  </script>
+</body>
+</html>
