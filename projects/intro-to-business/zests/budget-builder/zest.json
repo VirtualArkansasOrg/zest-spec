@@ -1,0 +1,42 @@
+{
+  "zestSpec": "1.0",
+  "name": "Budget Builder: Monthly Personal Budget",
+  "version": "1.0.0",
+  "description": "Introduction to Business spreadsheet simulation. Students build a monthly personal budget in a familiar, Excel-style spreadsheet (ribbon, formula bar, Excel keyboard shortcuts): enter income and fixed and variable expenses from a scenario card, total them with SUM, compute net and a % of income column with an absolute reference filled down, format currency and percent, bold and freeze the header row, rename the tab, make a pie chart of expenses and add a Savings Goal sheet with ROUND or AVERAGE. Auto-graded with a live checklist tied to the Arkansas standards (4.3.4, 4.3.2, 2.3.1, 2.3.2, 2.3.7); SpeedGrader shows the finished workbook and replays every edit.",
+  "author": "Virtual Arkansas",
+  "grading": "auto",
+  "mainFile": "index.html",
+  "reviewFile": "review.html",
+  "tags": ["business", "introduction to business", "personal finance", "budget", "spreadsheet", "excel", "formulas", "absolute reference", "charts", "high school", "middle school", "auto-graded"],
+  "parameters": [
+    {
+      "key": "scenario",
+      "type": "select",
+      "label": "Scenario",
+      "options": ["First job", "First apartment", "College student"],
+      "default": "First job"
+    },
+    {
+      "key": "showChecklist",
+      "type": "boolean",
+      "label": "Show students the live checklist",
+      "default": true
+    },
+    {
+      "key": "maxScore",
+      "type": "number",
+      "label": "Points possible (0 = use the checklist total of 22)",
+      "min": 0,
+      "max": 1000,
+      "default": 0
+    }
+  ],
+  "sandbox": {
+    "allowScripts": true,
+    "allowSameOrigin": true,
+    "allowPopups": false,
+    "allowForms": true,
+    "allowModals": false,
+    "allowTopNavigation": false
+  }
+}
