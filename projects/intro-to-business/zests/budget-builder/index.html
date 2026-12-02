@@ -35,6 +35,9 @@
     .tbtn { height: 28px; border: 1px solid rgba(255,255,255,0.45); background: transparent; color: #fff; border-radius: 6px; padding: 0 10px; cursor: pointer; white-space: nowrap; font-weight: 600; }
     .tbtn:hover { background: rgba(255,255,255,0.14); }
     .tbtn.on { background: rgba(255,255,255,0.22); }
+    .fsb { display: inline-flex; align-items: center; gap: 6px; }
+    .ribbon.collapsed { display: none; }
+    @media (max-width: 1100px) { .fsb span { display: none; } }
     .submit { height: 30px; border: none; border-radius: 6px; padding: 0 16px; background: #fff; color: #0770A2; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .submit:hover:not(:disabled) { background: #e8f4fb; }
     .submit.armed { background: #ffd54f; color: #4a3500; }
@@ -44,6 +47,7 @@
     .banner.show { display: flex; }
     .banner.preview { background: #efeafc; color: #45367a; border-bottom: 1px solid #ddd3f5; }
     .banner.restored { background: #e3f4e6; color: #1e5b2a; border-bottom: 1px solid #c4e4ca; }
+    .banner.note { background: #fff4e0; color: #7a4a00; border-bottom: 1px solid #f4dcaa; }
     .banner.err { background: #fdecea; color: #8a1c13; border-bottom: 1px solid #f5c6c0; }
 
     /* ribbon */
@@ -268,6 +272,7 @@
       <div class="ttl"><b>Budget Builder</b><span id="subtitle">Monthly personal budget</span></div>
       <div class="spacer"></div>
       <div class="pill" id="sync" role="status"><span class="sync-dot" id="sync-dot"></span><span id="sync-text">Saved</span></div>
+      <button class="tbtn fsb" id="btn-fs" title="Full screen (Esc to exit)" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><span>Full screen</span></button>
       <button class="tbtn" id="btn-keys" title="Keyboard shortcuts">Shortcuts</button>
       <button class="tbtn on" id="btn-pane" title="Show or hide the task pane">Task pane</button>
       <button class="submit" id="submit" disabled>Submit</button>
@@ -275,6 +280,7 @@
     <div class="banner preview" id="preview-banner" role="note"><b>Preview:</b> try it out. Nothing is saved or submitted.</div>
     <div class="banner restored" id="restored-banner" role="status">Welcome back! Your workbook was restored.</div>
     <div class="banner err" id="submit-banner" role="alert"></div>
+    <div class="banner note" id="fs-note" role="status"></div>
 
     <nav class="rtabs" id="rtabs" role="tablist"></nav>
     <div class="ribbon" id="ribbon" role="toolbar" aria-label="Ribbon"></div>
@@ -1266,7 +1272,7 @@
           }
           if (op.k === 'load') { this.undo = []; this.redo = []; return true; }
           if (op.k === 'act') return applyOp(this.wb, op);
-          if (op.k === 'nav') return true;
+          if (op.k === 'nav' || op.k === 'fs') return true;
           var snap = JSON.stringify(this.wb);
           if (applyOp(this.wb, op) === false) { this.wb = JSON.parse(snap); return false; }
           if (JSON.stringify(this.wb) === snap) return false;
@@ -2108,6 +2114,7 @@
             case 'redo': s = 'Redo'; break;
             case 'load': s = 'Came back to the activity'; break;
             case 'nav': s = (op.what || 'Selected') + ' ' + (op.a || ''); break;
+            case 'fs': s = op.on ? 'Entered full screen' : 'Left full screen'; break;
             default: s = op.k;
           }
           return ks + s;
@@ -2119,7 +2126,7 @@
           for (i = 0; i < log.length; i++) {
             op = log[i];
             if (op.k === 'undo') st.undos++;
-            if (op.k !== 'load' && op.k !== 'act' && op.k !== 'nav' && op.k !== 'undo' && op.k !== 'redo') st.edits++;
+            if (op.k !== 'load' && op.k !== 'act' && op.k !== 'nav' && op.k !== 'fs' && op.k !== 'undo' && op.k !== 'redo') st.edits++;
             if (op.k === 'set' && (op.w === 'type' || op.w === 'entry')) { var v = op.w === 'entry' ? op.v : op.c[0] && op.c[0].v; if (isFormula(v)) st.formulas++; }
             if (op.ks) {
               var list = String(op.ks).split(', '), j;
@@ -3154,10 +3161,15 @@
         if (sel && S.doc) sel.value = styleAt(S.sel.ar, S.sel.ac).nf || '';
       }
       $('rtabs').addEventListener('mousedown', function (e) { e.preventDefault(); });
+      $('rtabs').addEventListener('dblclick', function (e) {
+        var b = e.target.closest('[data-rtab]'); if (!b || b.getAttribute('data-rtab') === 'File') return;
+        toggleRibbon(true);
+      });
       $('rtabs').addEventListener('click', function (e) {
         var b = e.target.closest('[data-rtab]'); if (!b) return;
         var t = b.getAttribute('data-rtab');
         if (t === 'File') { openFileMenu(b); return; }
+        if (S.ribbonCollapsed && e.detail < 2) toggleRibbon(false);
         S.tab = t; buildTabs(); buildRibbon(); focusGrid();
       });
       $('ribbon').addEventListener('mousedown', function (e) { if (e.target.tagName !== 'SELECT' && e.target.tagName !== 'OPTION') e.preventDefault(); });
@@ -3469,7 +3481,7 @@
         ['Formulas', [['F4', 'Cycle A1, $A$1, A$1, $A1 while editing a reference'], ['Alt+=', 'AutoSum'], ['Shift+F3', 'Insert Function'], ['Ctrl+`', 'Show formulas']]],
         ['Fill and format', [['Ctrl+D / Ctrl+R', 'Fill down / Fill right'], ['Ctrl+B / Ctrl+I / Ctrl+U', 'Bold / Italic / Underline (also Ctrl+2/3/4)'], ['Ctrl+Shift+$', 'Currency, 2 decimals'], ['Ctrl+Shift+%', 'Percentage, 0 decimals'], ['Ctrl+Shift+!', 'Number, 2 decimals with commas'], ['Ctrl+Shift+#', 'Short date'], ['Ctrl+1', 'Format Cells']]],
         ['Rows, columns and sheets', [['Ctrl+Shift+= (Ctrl++)', 'Insert cells, rows or columns'], ['Ctrl+-', 'Delete cells, rows or columns'], ['Ctrl+9 / Ctrl+0', 'Hide rows / Hide columns'], ['Ctrl+Shift+9 / Ctrl+Shift+0', 'Unhide rows / columns'], ['Shift+F11', 'Insert a new sheet']]],
-        ['Data, charts and more', [['Ctrl+Shift+L', 'Turn Filter on or off'], ['Alt+Down', 'Open the filter menu (in a header cell)'], ['Alt+F1', 'Insert a chart from the selection'], ['Ctrl+F / Ctrl+H', 'Find / Replace'], ['Shift+F10', 'Context menu']]]
+        ['Data, charts and more', [['Ctrl+F1', 'Collapse or show the ribbon (more rows on screen)'], ['Ctrl+Shift+L', 'Turn Filter on or off'], ['Alt+Down', 'Open the filter menu (in a header cell)'], ['Alt+F1', 'Insert a chart from the selection'], ['Ctrl+F / Ctrl+H', 'Find / Replace'], ['Shift+F10', 'Context menu']]]
       ];
       function openKeys() {
         var h = '<table class="keys">', i, j;
@@ -3676,6 +3688,7 @@
           else if (kk === 'l' && sh) runCmd('filter', KS + 'L');
           else if (kk === 'v' && sh) runCmd('pasteFormats', KS + 'V');
           else if (kk === 's') toast('Your work saves automatically.');
+          else if (k === 'F1' && !sh) toggleRibbon(!S.ribbonCollapsed);
           else if (kk === 'c' && !sh) { doCopy(false, KS + 'C'); prepareNativeCopy(); return; }
           else if (kk === 'x' && !sh) { doCopy(true, KS + 'X'); prepareNativeCopy(); return; }
           else if (kk === 'v' && !sh) { beginPaste(KS + 'V'); return; }
@@ -4164,6 +4177,54 @@
         $('result').className = 'result show';
       }
       $('r-back').addEventListener('click', function () { $('result').className = 'result'; focusGrid(); });
+
+      // ---------------------------------------------------------------- ribbon collapse (Ctrl+F1, double-click a tab)
+      function toggleRibbon(collapse) {
+        S.ribbonCollapsed = !!collapse;
+        $('ribbon').className = 'ribbon' + (collapse ? ' collapsed' : '');
+        if (S.ed) placeEditor();
+        toast(collapse ? 'Ribbon collapsed. Click a tab or press ' + kc('Ctrl') + '+F1 to show it.' : 'Ribbon shown.');
+      }
+
+      // ---------------------------------------------------------------- full screen (zest.json permissions: fullscreen)
+      function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+      function fsAllowed() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }
+      function fsNote(msg) {
+        var n = $('fs-note');
+        n.textContent = msg; n.className = 'banner note show';
+        clearTimeout(fsNote.t); fsNote.t = setTimeout(function () { n.className = 'banner note'; }, 7000);
+      }
+      function updateFsBtn() {
+        var on = !!fsElement(), b = $('btn-fs');
+        b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
+        b.title = on ? 'Exit full screen (Esc)' : 'Full screen (Esc to exit)';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.className = 'tbtn fsb' + (on ? ' on' : '');
+      }
+      $('btn-fs').addEventListener('click', function () {
+        if (S.ed) commitEdit(null);
+        if (fsElement()) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          try { var q = ex && ex.call(document); if (q && q.catch) q.catch(function () {}); } catch (e) { /* ignore */ }
+          return;
+        }
+        if (!fsAllowed()) { fsNote('Full screen isn’t allowed here; ask your teacher to turn on Fullscreen in the Zest settings.'); return; }
+        var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+        try {
+          var p = req.call(el);
+          if (p && p.catch) p.catch(function () { fsNote('Full screen isn’t allowed here; ask your teacher to turn on Fullscreen in the Zest settings.'); });
+        } catch (e) { fsNote('Full screen isn’t allowed here; ask your teacher to turn on Fullscreen in the Zest settings.'); }
+      });
+      function onFsChange() {
+        updateFsBtn();
+        if (S.mode !== null && S.doc) { S.log.push({ k: 'fs', t: now(), on: !!fsElement() }); persist(); }
+        onResize();
+        if (!S.ed && !dialogOpen()) focusGrid();
+      }
+      document.addEventListener('fullscreenchange', onFsChange);
+      document.addEventListener('webkitfullscreenchange', onFsChange);
+      function onResize() { if (S.ed) placeEditor(); if (S.lay) renderSel(); }
+      window.addEventListener('resize', onResize);
 
       // ---------------------------------------------------------------- start-up
       function applyParams(live) {

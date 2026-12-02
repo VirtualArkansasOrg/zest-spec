@@ -11,7 +11,11 @@
     html, body { height: 100%; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #eef2f5; color: #1f2a33; overflow: hidden; font-size: 13px; }
     button, input { font-family: inherit; font-size: inherit; color: inherit; }
-    #app { height: 100%; display: flex; flex-direction: column; max-width: 1400px; margin: 0 auto; }
+    #app { height: 100%; display: flex; flex-direction: column; margin: 0 auto; }
+    .fsb { display: inline-flex; align-items: center; gap: 6px; height: 32px; border: 1px solid #c8d0d8; background: #fff; border-radius: 8px; padding: 0 11px; cursor: pointer; font-weight: 600; color: #0b4f7c; white-space: nowrap; }
+    .fsb:hover { background: #e8f1f8; }
+    .fsb.on { background: #d4e7f5; border-color: #9cc6e4; }
+    @media (max-width: 1000px) { .fsb span { display: none; } }
     .top { display: flex; align-items: center; gap: 10px; padding: 9px 14px 7px; flex: none; }
     .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(145deg, #1c8bc4, #0770A2); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 3px 8px rgba(7,112,162,0.3); }
     h1 { font-size: 17px; color: #0b4f7c; line-height: 1.15; }
@@ -169,6 +173,7 @@
       <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 3v18M15 9v12"/></svg></div>
       <div><h1>Budget Builder</h1><div class="sub" id="sub">Teacher review &middot; replay how the workbook was built</div></div>
       <div class="spacer"></div>
+      <button class="fsb" id="btn-fs" title="Full screen (Esc to exit)" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><span>Full screen</span></button>
       <div class="score" id="score"><b id="score-v"></b><span>checklist points</span></div>
       <div class="who" id="who"><div class="avatar" id="avatar">?</div><div style="min-width:0"><div class="who-name" id="who-name"></div><div class="who-date" id="who-date"></div></div></div>
     </header>
@@ -180,6 +185,7 @@
       <a href="index.html">&larr; Back to the activity</a>
     </div>
     <div class="banner warn" id="warn"></div>
+    <div class="banner warn" id="fs-note" role="status"></div>
 
     <main class="main">
       <section class="left">
@@ -1134,7 +1140,7 @@
           }
           if (op.k === 'load') { this.undo = []; this.redo = []; return true; }
           if (op.k === 'act') return applyOp(this.wb, op);
-          if (op.k === 'nav') return true;
+          if (op.k === 'nav' || op.k === 'fs') return true;
           var snap = JSON.stringify(this.wb);
           if (applyOp(this.wb, op) === false) { this.wb = JSON.parse(snap); return false; }
           if (JSON.stringify(this.wb) === snap) return false;
@@ -1976,6 +1982,7 @@
             case 'redo': s = 'Redo'; break;
             case 'load': s = 'Came back to the activity'; break;
             case 'nav': s = (op.what || 'Selected') + ' ' + (op.a || ''); break;
+            case 'fs': s = op.on ? 'Entered full screen' : 'Left full screen'; break;
             default: s = op.k;
           }
           return ks + s;
@@ -1987,7 +1994,7 @@
           for (i = 0; i < log.length; i++) {
             op = log[i];
             if (op.k === 'undo') st.undos++;
-            if (op.k !== 'load' && op.k !== 'act' && op.k !== 'nav' && op.k !== 'undo' && op.k !== 'redo') st.edits++;
+            if (op.k !== 'load' && op.k !== 'act' && op.k !== 'nav' && op.k !== 'fs' && op.k !== 'undo' && op.k !== 'redo') st.edits++;
             if (op.k === 'set' && (op.w === 'type' || op.w === 'entry')) { var v = op.w === 'entry' ? op.v : op.c[0] && op.c[0].v; if (isFormula(v)) st.formulas++; }
             if (op.ks) {
               var list = String(op.ks).split(', '), j;
@@ -2383,6 +2390,26 @@
         } else showSample();
       }, 1200);
       setPlayIcon();
+
+      // ---------------------------------------------------------------- full screen
+      function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+      function fsNote(msg) { var n = $('fs-note'); n.textContent = msg; n.className = 'banner warn show'; setTimeout(function () { n.className = 'banner warn'; }, 7000); }
+      $('btn-fs').addEventListener('click', function () {
+        if (fsElement()) { var ex = document.exitFullscreen || document.webkitExitFullscreen; try { var q = ex.call(document); if (q && q.catch) q.catch(function () {}); } catch (e) { /* ignore */ } return; }
+        if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { fsNote('Full screen isn’t allowed here; turn on Fullscreen for this item in the Zest settings.'); return; }
+        var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+        try { var p = req.call(el); if (p && p.catch) p.catch(function () { fsNote('Full screen isn’t allowed here; turn on Fullscreen for this item in the Zest settings.'); }); }
+        catch (e) { fsNote('Full screen isn’t allowed here; turn on Fullscreen for this item in the Zest settings.'); }
+      });
+      function onFs() {
+        var on = !!fsElement(), b = $('btn-fs');
+        b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
+        b.title = on ? 'Exit full screen (Esc)' : 'Full screen (Esc to exit)';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.className = 'fsb' + (on ? ' on' : '');
+      }
+      document.addEventListener('fullscreenchange', onFs);
+      document.addEventListener('webkitfullscreenchange', onFs);
     })();
   </script>
 </body>

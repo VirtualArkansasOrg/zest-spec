@@ -77,6 +77,30 @@ so the help panel says so and the ribbon has every command. On Chromebooks the F
 Search + top-row key (e.g. Search+4 for F4), noted in the help panel. Not built: Alt+Q search box,
 Page Layout / Review tabs, F11 chart sheet, Alt key-tip navigation of the ribbon.
 
+## Full screen (Chromebooks)
+
+`zest.json` declares `"permissions": ["fullscreen"]` (the Zest spec's `fullscreen` capability).
+On upload the server copies it into the item's permissions, puts `allow="fullscreen *"` on the
+content iframe and shows the wrapper's own hover Fullscreen strip at the bottom. Because that
+strip is hard to find on touch Chromebooks, both pages also have a **Full screen** button in the
+top bar (tooltip "Full screen (Esc to exit)"; it becomes "Exit full screen"). It calls
+`requestFullscreen()` on the page (webkit fallback) and follows `fullscreenchange`, so the label is
+right however full screen ends (Esc, the Chromebook full-screen key, the wrapper button). If
+`document.fullscreenEnabled` is false or the request is refused, an in-page note says "Full screen
+isn't allowed here; ask your teacher to turn on Fullscreen in the Zest settings" (no alert).
+
+Layouts are 100%-height flex, so in full screen (ours or the wrapper's) the grid and panels fill
+the screen: at 1366x768 the grid grows from 468 px (680 px frame) to 556 px, and to 634 px with
+the ribbon collapsed (Ctrl+F1 or double-click a ribbon tab, as in Excel; click a tab to bring it
+back); 868 px at 1920x1080. review.html has the same button and fills the screen. Chrome swallows
+the Esc that leaves full screen, so an open dialog or cell edit is still there and a second Esc
+cancels it. No toggle shortcut (F11 is the browser's). Entering and leaving full screen are kept
+in the history as light `fs` events (shown in the replay, not counted as edits).
+
+**Placements made before this version:** the permission is copied only when the item's
+permissions were empty at upload. If the Full screen button shows the note, open the item in the
+Zest picker and tick **Fullscreen** under permissions (or re-upload this package).
+
 ## Assignment and settings
 
 `zest.json` parameters: `scenario` (First job / First apartment / College student),
@@ -179,9 +203,16 @@ built (the parameters cover the settings).
   Ctrl+Alt+PageUp/PageDown, no shortcuts while typing in the formula bar or Name Box, and the
   history records them. Headless Chromium delivered every tested key; see above for keys a real
   Chrome window may keep.
+- Shortcuts include Ctrl+F1 (collapse ribbon).
 - Features (26 checks): fill handle series, sort, filter, merge, wrap, borders, fill color,
   insert/delete columns with formula adjustment, hide/unhide, column drag, tab color, sheet
   delete confirmation, chart drag/type, #CIRC!, and a touch-tablet pass.
+- Full screen (29 checks): harness iframes copy embed.js's `allow` attribute and the wrapper's
+  Fullscreen button. In-app button and wrapper button both fill 1366x768 (also 1920x1080 and
+  1280x800); exit restores the 680 px size; workbook and checklist unchanged; an edit survives
+  leaving full screen and a second Esc cancels it; history gets two `fs` events not counted as
+  edits; without the permission the note appears with no console errors; preview opened
+  directly works; review.html the same. Screenshot: media/budget-builder-fullscreen.png.
 - Long session (6,000 extra edits), injection test (crafted submission renders as text).
 - `zest-build.js --check`: PASS, no warnings. Security review: no network calls, no eval or
   dynamic scripts, no external resources; sessionStorage only carries the preview submission to

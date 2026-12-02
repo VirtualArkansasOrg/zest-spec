@@ -7,6 +7,7 @@
   "grading": "auto",
   "mainFile": "index.html",
   "reviewFile": "review.html",
+  "permissions": ["fullscreen"],
   "tags": ["business", "introduction to business", "personal finance", "budget", "spreadsheet", "excel", "formulas", "absolute reference", "charts", "high school", "middle school", "auto-graded"],
   "parameters": [
     {
